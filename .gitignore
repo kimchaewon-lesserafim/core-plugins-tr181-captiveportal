@@ -1,0 +1,8 @@
+*.o
+*.d
+*.so
+.*.swp
+**/output/*
+**/run_test
+.vscode/**
+amx-captive-portal*

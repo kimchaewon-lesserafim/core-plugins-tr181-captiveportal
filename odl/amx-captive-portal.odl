@@ -1,0 +1,39 @@
+#!/usr/bin/amxrt
+
+%config {
+    name = "amx-captive-portal";
+
+    // main files
+    definition_file = "${name}_definition.odl";
+    defaults_dir = "${cfg-dir}/${name}/defaults/";
+
+    %global odl = {
+        dm-load = true,
+        dm-save = true,
+        dm-save-on-changed = true,
+        dm-save-delay = 1000,
+        dm-defaults = "${defaults_dir}",
+        directory = "${storage-path}/odl"
+    };
+
+    sahtrace = {
+        type = "syslog",
+        level = 200
+    };
+    trace-zones = {
+        "amx-captive-portal" = 200
+    };
+
+    privileges = {
+        capabilities = [ ]
+    };
+}
+
+import "${name}.so" as "${name}";
+
+#include "mod_sahtrace.odl";
+include "${definition_file}";
+
+%define {
+    entry-point amx-captive-portal.cp_main;
+}
