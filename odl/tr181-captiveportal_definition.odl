@@ -1,0 +1,209 @@
+%define {
+    /**
+     * This object contains parameters relating to the captive portal configuration on the CPE.
+     * @version 1.0
+     */
+    %persistent object CaptivePortal {
+        /**
+         * Global enable parameter for the captive portal.
+         * @version 1.0
+         */
+        %persistent bool Enable = false;
+
+        /**
+         * Shows the status of the captive portal plugin. Can have the following values:
+         * - Enabled: the plugin is enabled
+         * - Disabled: the plugin is disabled
+         * - Error: something went wrong
+         * @version 1.0
+         */
+        %read-only string Status {
+            default "Disabled";
+            on action validate call check_enum ["Enabled", "Disabled", "Error"];
+        }
+
+        /**
+         * Comma-separated list (length ) (up to 10000 items) of strings. List items represent Fully Qualified Domain Names (FQDNs) or IP addresses to which HTTP (port 80) traffic MUST always be permitted, regardless of whether the captive portal is enabled.
+         *
+         * Each entry in the list MUST be either an FQDN, IP address, or an IP prefix specified using Classless Inter-Domain Routing (CIDR) notation [RFC4632].
+         *
+         * An IP prefix is specified as an IP address followed (with no intervening white space) by “/n”, where n (the prefix size) is an integer in the range 0-32 (for IPv4) or 0-128 (for IPv6) that indicates the number of (leftmost) ‘1’ bits of the prefix.
+         *
+         * IPv4 example:
+         *     1.2.3.4 specifies a single IPv4 address, and 1.2.3.4/24 specifies a class C subnet with subnet mask 255.255.255.0.
+         *     1.2.0.0/22 represents the 1024 IPv4 addresses from 1.2.0.0 to 1.2.3.255.
+         *
+         * IPv6 example:
+         *     fec0::220:edff:fe6a:f76 specifies a single IPv6 address.
+         *     2001:edff:fe6a:f76::/64 represents the IPv6 addresses from 2001:edff:fe6a:f76:0:0:0:0 to 2001:edff:fe6a:f76:ffff:ffff:ffff:ffff.
+         *
+         * Note: currently not implemented
+         * @version 1.0
+         */
+        %persistent csv_string AllowedList {
+            on action validate call check_maximum_length 10000;
+        }
+
+        /**
+         * Captive portal [URL] to which upstream HTTP (port 80) traffic to destinations not listed in the AllowedList will be redirected.
+         *
+         * The captive portal URL MUST be an HTTP (not HTTPS) URL.
+         *
+         * The CPE MUST permit the captive portal URL to be set to an empty string, which has the effect of disabling the captive portal (if Enable is true and the captive portal URL is an empty string, Status MUST be Error_URLEmpty).
+         *
+         * Note: currently not implemented
+         * @version 1.0
+         */
+        %persistent string URL {
+            on action validate call check_maximum_length 2048;
+        }
+
+        /**
+         * WAN Interface to monitor. When the interface goes down, the captive portal kicks in and
+         * displays an info page to the LAN client if this option is configured for the LAN
+         * interface.
+         * The value MUST be the Path Name of a row in the Device.IP.Interface. table
+         * @version 1.0
+         */
+        %protected %persistent string WANInterface {
+            on action validate call check_is_object_ref;
+            on action write call set_object_ref;
+            on action destroy call destroy_object_ref;
+        }
+
+        /**
+         * This parameter contains a list of URLs that are used by common browsers to detect whether
+         * there is a captive portal present on the network. When the WAN is down, these URLs need
+         * to be redirected to the LAN WebUI, because they need to resolve to something. If they
+         * cannot be resolved, the browser will not display a captive portal.
+         * @version 1.0
+         */
+        %protected %persistent csv_string PortalURLs;
+
+        /**
+         * The state of the opennds subprocess that is managed by this plugin.
+         * 
+         * It starts in state Init and can change to Running when the WAN goes down. From here it
+         * can go to Stopping when the WAN comes back up. Stopping it takes a few seconds, which is
+         * why this state exists in the FSM. From the Stopping stage, we can either get a signal
+         * proc:stopped indicating that the subprocess has stopped, in which case we go to state
+         * Stopped. It is also possible that the WAN goes down again before the process has fully
+         * stopped, in which case we go to the Restart state. In the Restart state we wait for the
+         * proc:stopped signal before we actually restart the process to avoid having it up twice.
+         * If the WAN goes up before this signal arrives, we go back to the Stopping state.
+         * When the state is Stopped, it can only go back to Running if the WAN goes down again.
+         * 
+         * A diagram to show this behavior is added in the repository.
+         * @version 1.0
+         */
+        %protected %read-only string State {
+            default "Init";
+            on action validate call check_enum ["Init", "Running", "Stopping", "Stopped", "Restart"];
+        }
+
+        /**
+         * Table of LAN interfaces for which a captive portal must be shown.
+         * Note: changing the parameters of a LANInterface instance will only take effect after
+         * toggling the LANInterface.{i}.Enable parameter or CaptivePortal.Enable parameter.
+         * @version 1.0
+         */
+        %protected %persistent object LANInterface[1] {
+            on action destroy call dm_lan_intf_cleanup;
+            /**
+             * A non-volatile unique key used to reference this instance.
+             * @version 1.0
+             */
+            %persistent %unique %key string Alias;
+
+            /**
+             * The captive portal can be enabled or disabled for different LAN interfaces.
+             * @version 1.0
+             */
+            %persistent bool Enable = false;
+
+            /**
+             * Shows the status of the captive portal. Can have the following values:
+             * - Init: config file has not been updated
+             * - Enabled: the portal is enabled, but not intercepting
+             * - Intercepting: the portal is intercepting traffic
+             * - Disabled: the portal is disabled
+             * - Error: something went wrong
+             * @version 1.0
+             */
+            %read-only string Status {
+                default "Init";
+                on action validate call check_enum ["Init", "Enabled", "Intercepting", "Disabled", "Error"];
+            }
+
+            /**
+             * LAN interface where the captive portal will be shown.
+             * The value MUST be the Path Name of a row in the Device.IP.Interface. table
+             * @version 1.0
+             */
+            %persistent string Interface {
+                on action validate call check_is_object_ref;
+                on action write call set_object_ref;
+                on action destroy call destroy_object_ref;
+            }
+
+            /**
+             * This is the path from the FAS (Forward Authentication Service) Web Root to the FAS
+             * login page (not the file system root).
+             * @version 1.0
+             */
+            %persistent string FASPath {
+                default "/";
+            }
+
+            /**
+             * This is the Forwarding Authentication Service (FAS) port number
+             * Redirection is changed to the IP port of a FAS
+             * Note: port 80 cannot be used.
+             * @version 1.0
+             */
+            %persistent uint32 FASPort;
+
+            /**
+             * A captive portal can be shown under different conditions. The different options are
+             * listed below.
+             * @version 1.0
+             */
+            %persistent object Condition {
+                /**
+                 * Show a captive portal page when the WAN is down.
+                 * @version 1.0
+                 */
+                %persistent bool WANDown = true;
+
+                /**
+                 * Show a captive portal page on connect.
+                 * WARNING: not implemented
+                 * @version 1.0
+                 */
+                %persistent bool OnConnect = false;
+            }
+        }
+    }
+}
+
+%populate {
+    on event "dm:object-changed" call dm_cp_enabled
+        filter 'path matches "CaptivePortal\.$" &&
+                parameters.Enable.to == true';
+
+    on event "dm:object-changed" call dm_cp_disabled
+        filter 'path matches "CaptivePortal\.$" &&
+                parameters.Enable.to == false';
+
+    on event "dm:instance-added" call dm_lan_intf_added
+        filter 'path == "CaptivePortal.LANInterface." &&
+                parameters.Enable == true';
+
+    on event "dm:object-changed" call dm_lan_intf_enabled
+        filter 'path matches "CaptivePortal\.LANInterface\.[0-9]+\.$" &&
+                parameters.Enable.to == true';
+
+    on event "dm:object-changed" call dm_lan_intf_disabled
+        filter 'path matches "CaptivePortal\.LANInterface\.[0-9]+\.$" &&
+                parameters.Enable.to == false';
+}

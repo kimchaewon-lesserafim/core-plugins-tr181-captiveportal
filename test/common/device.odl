@@ -1,0 +1,32 @@
+%define {
+// Device.DHCPv4.Server.Pool.[Alias=='%s'].
+    object Device {
+        object DHCPv4 {
+            object Server {
+                object Pool[] {
+                    %unique %key string Alias;
+                    object Option[] {
+                        bool Enable;
+                        bool X_PRPL-COM_Force;
+                        uint8 Tag;
+                        string Value;
+                    }
+                }
+            }
+        }
+        object IP {
+            object Interface[] {
+                %unique %key string Alias;
+            }
+        }
+    }
+}
+
+%populate {
+    object Device.DHCPv4.Server.Pool {
+        instance add(0, "lan");
+    }
+    object Device.IP.Interface {
+        instance add(0, "lan");
+    }
+}

@@ -28,7 +28,7 @@ CC_PARTS = $(subst -, ,$(CC))
 CC_NAME = $(word $(words $(CC_PARTS)),$(CC_PARTS))
 
 # Target
-COMPONENT = amx-captive-portal
+COMPONENT = tr181-captiveportal
 ifeq ($(CONFIG_GATEWAY)$(CONFIG_ACCESSPOINT),)
 CONFIG_GATEWAY=y
 endif
@@ -40,5 +40,6 @@ BINDIR ?= $(PREFIX)bin
 INCLUDEDIR ?= $(PREFIX)include
 INITDIR ?= /etc/init.d
 ACLDIR ?= /etc/acl
-DOCDIR ?= $(PREFIX)share/doc/amx-captive-portal
+DOCDIR ?= $(PREFIX)share/doc/tr181-captiveportal
 PROCMONDIR ?= $(PREFIX)lib/processmonitor/scripts
+

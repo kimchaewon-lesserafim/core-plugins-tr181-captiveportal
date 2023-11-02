@@ -33,7 +33,7 @@ binary-arch: build
 	find . -maxdepth 1 -mindepth 1 -not -name debian -print0 | \
 		xargs -0 -r -i cp -a {} debian/$(PACKAGE)
 
-	dh_link usr/bin/amxrt usr/bin/amx-captive-portal
+	dh_link usr/bin/amxrt usr/bin/tr181-captiveportal
 	dh_compress
 	dh_fixperms
 	dh_makeshlibs

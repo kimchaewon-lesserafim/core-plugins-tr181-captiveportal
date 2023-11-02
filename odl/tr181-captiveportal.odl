@@ -1,14 +1,15 @@
 #!/usr/bin/amxrt
 
 %config {
-    name = "amx-captive-portal";
+    name = "tr181-captiveportal";
 
     // main files
     definition_file = "${name}_definition.odl";
-    defaults_dir = "${cfg-dir}/${name}/defaults/";
+    defaults_dir = "${prefix}${cfg-dir}/${name}/defaults/";
 
     %global odl = {
         dm-load = true,
+        load-dm-events = true,
         dm-save = true,
         dm-save-on-changed = true,
         dm-save-delay = 1000,
@@ -21,19 +22,24 @@
         level = 200
     };
     trace-zones = {
-        "amx-captive-portal" = 200
+        "tr181-captiveportal" = 200
     };
 
     privileges = {
-        capabilities = [ ]
+        keep-all = true
     };
+
+    cp_cfg_file = "/etc/config/opennds";
 }
 
 import "${name}.so" as "${name}";
+import "mod-dmext.so";
 
 #include "mod_sahtrace.odl";
 include "${definition_file}";
 
+requires "Device.IP.";
+
 %define {
-    entry-point amx-captive-portal.cp_main;
+    entry-point tr181-captiveportal.cp_main;
 }

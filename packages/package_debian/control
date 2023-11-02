@@ -1,9 +1,9 @@
-Source: amx-captive-portal
+Source: tr181-captiveportal
 Section: devel
 Priority: optional
 Maintainer: Softathome <support.opensource@softathome.com>
 
-Package: amx-captive-portal
+Package: tr181-captiveportal
 Architecture: amd64
 Depends: ${shlibs:Depends}, amxrt
 Description: AMX Captive Portal plugin

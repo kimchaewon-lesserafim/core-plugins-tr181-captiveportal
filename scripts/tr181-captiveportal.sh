@@ -4,10 +4,10 @@ ulimit -c ${ULIMIT_CONFIGURATION:-0}
 
 case $1 in
     start|boot)
-        amx-captive-portal -D
+        tr181-captiveportal -D
             ;;
     stop)
-        killall amx-captive-portal
+        killall tr181-captiveportal
         ;;
     debuginfo)
         ba-cli "CaptivePortal.?"
@@ -17,7 +17,7 @@ case $1 in
         $0 start
         ;;
     log)
-        echo "TODO log amx-captive-portal"
+        echo "TODO log tr181-captiveportal"
         ;;
         *)
         echo "Usage : $0 [start|boot|stop|debuginfo|log]"

@@ -33,11 +33,11 @@ else
 	          -Wold-style-definition \
 			  -Wdeclaration-after-statement \
 			  -Wnested-externs \
-			  -std=c11
+			  -std=gnu11
 endif
 
 LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC
-LDFLAGS += -lamxc -lamxp -lamxd -lamxb -lamxo -lsahtrace
+LDFLAGS += -lamxc -lamxp -lamxd -lamxb -lamxo -lsahtrace -lnetmodel
 
 # targets
 all: $(TARGET_SO)

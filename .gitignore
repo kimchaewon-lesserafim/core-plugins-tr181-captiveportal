@@ -6,3 +6,4 @@
 **/run_test
 .vscode/**
 amx-captive-portal*
+openwrt/*

@@ -60,23 +60,44 @@ extern "C"
 {
 #endif
 
+#include <stdlib.h>
+
 #include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
 #include <amxp/amxp.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_object.h>
+#include <amxd/amxd_transaction.h>
 #include <amxb/amxb.h>
 #include <amxo/amxo.h>
 
-#include <debug/sahtrace.h>
+#include <netmodel/client.h>
 
-#define ME "amx-captive-portal"
+#include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
+
+#define ME "tr181-captiveportal"
+#define PROC_STOPPED "proc:stopped"
+
+typedef struct _cp_app {
+    amxd_dm_t* dm;
+    amxo_parser_t* parser;
+    amxp_proc_ctrl_t* opennds_ctrl;
+    netmodel_query_t* wan_query;
+} cp_app_t;
+
+typedef struct _cp_lan_intf {
+    amxc_var_t* dns_aliases;
+    netmodel_query_t* lan_query;
+} cp_lan_intf_t;
 
 amxd_dm_t* cp_get_dm(void);
 
 amxo_parser_t* cp_get_parser(void);
 
-amxb_bus_ctx_t* cp_get_busctxt(void);
+amxp_proc_ctrl_t* cp_get_proc_ctrl(void);
+
+cp_app_t* cp_get_app(void);
 
 int _cp_main(int reason,
              amxd_dm_t* dm,

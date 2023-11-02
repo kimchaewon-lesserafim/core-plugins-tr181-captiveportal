@@ -52,33 +52,87 @@
 **
 ****************************************************************************/
 
+#include <string.h>
+
 #include <debug/sahtrace.h>
 
 #include "captive_portal.h"
+#include "cp_wan.h"
 
-static amxd_dm_t* datamodel = NULL;
-static amxo_parser_t* plugin_parser = NULL;
+static cp_app_t app;
+
+static int opennds_ctrl_build_cmd(amxc_array_t* cmd, UNUSED amxc_var_t* settings) {
+    amxc_array_append_data(cmd, strdup("opennds"));
+    amxc_array_append_data(cmd, strdup("-f"));
+    return 0;
+}
+
+static int cp_init(amxd_dm_t* dm, amxo_parser_t* parser) {
+    int retval = -1;
+
+    SAH_TRACEZ_INFO(ME, "Starting %s", ME);
+    app.dm = dm;
+    app.parser = parser;
+
+    amxp_sigmngr_add_signal(NULL, PROC_STOPPED);
+    retval = amxp_proc_ctrl_new(&app.opennds_ctrl, opennds_ctrl_build_cmd);
+    when_failed(retval, exit);
+
+    netmodel_initialize();
+
+exit:
+    return retval;
+}
+
+static void cp_clean(void) {
+    amxp_signal_t* sig = amxp_sigmngr_find_signal(NULL, PROC_STOPPED);
+
+    amxp_sigmngr_remove_signal(NULL, PROC_STOPPED);
+    amxp_signal_delete(&sig);
+
+    if(app.wan_query != NULL) {
+        cp_wan_query_close();
+    }
+
+    netmodel_cleanup();
+    // amxp_proc_ctrl_delete can send SIGKILL too quickly
+    if(amxp_subproc_is_running(app.opennds_ctrl->proc)) {
+        amxp_subproc_kill(app.opennds_ctrl->proc, SIGTERM);
+        amxp_subproc_wait(app.opennds_ctrl->proc, 10000);
+    }
+    amxp_proc_ctrl_delete(&app.opennds_ctrl);
+    app.opennds_ctrl = NULL;
+    app.parser = NULL;
+    app.dm = NULL;
+}
 
 amxd_dm_t* cp_get_dm(void) {
-    return datamodel;
+    return app.dm;
 }
 
 amxo_parser_t* cp_get_parser(void) {
-    return plugin_parser;
+    return app.parser;
+}
+
+amxp_proc_ctrl_t* cp_get_proc_ctrl(void) {
+    return app.opennds_ctrl;
+}
+
+cp_app_t* cp_get_app(void) {
+    return &app;
 }
 
 int _cp_main(int reason,
              amxd_dm_t* dm,
              amxo_parser_t* parser) {
+    int retval = 0;
     switch(reason) {
     case 0:     // START
-        datamodel = dm;
-        plugin_parser = parser;
+        retval = cp_init(dm, parser);
         break;
     case 1:     // STOP
-        plugin_parser = NULL;
-        datamodel = NULL;
+        cp_clean();
         break;
     }
-    return 0;
+    return retval;
 }
