@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.1 - 2023-11-13(10:01:40 +0000)
+
+### Other
+
+- Add runtime dependency on opennds
+
 ## Release v0.1.0 - 2023-11-02(15:03:16 +0000)
 
 ### New

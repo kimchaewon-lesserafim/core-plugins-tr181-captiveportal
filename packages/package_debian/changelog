@@ -1,3 +1,9 @@
+tr181-captiveportal (0.1.1) unstable; urgency=medium
+
+  * Issue: HOP-4443 Add runtime dependency on opennds
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 13 Nov 2023 10:01:41 +0000
+
 tr181-captiveportal (0.1.0) unstable; urgency=medium
 
   * Issue: HOP-4767 [Captive Portal] Implement amx captive portal plugin
