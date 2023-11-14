@@ -1,6 +1,6 @@
 %populate {
     object CaptivePortal {
-        parameter "Enable" = true;
+        parameter "Enable" = false;
         parameter "WANInterface" = "Device.IP.Interface.wan";
         parameter "PortalURLs" = "detectportal.firefox.com,clients3.google.com,captive.apple.com,msftconnecttest.com,connectivitycheck.gstatic.com";
 

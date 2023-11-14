@@ -81,7 +81,7 @@ static amxd_dm_t dm;
 static amxb_bus_ctx_t* bus_ctx = NULL;
 static amxo_parser_t parser;
 static const char* cp_definition = "../../odl/tr181-captiveportal_definition.odl";
-static const char* cp_defaults = "../../odl/defaults/tr181-captiveportal_defaults.odl";
+static const char* cp_defaults = "../common/tr181-captiveportal_defaults.odl";
 static const char* dns_odl = "../common/dns.odl";
 static const char* device_odl = "../common/device.odl";
 

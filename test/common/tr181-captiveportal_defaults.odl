@@ -1,0 +1,20 @@
+%populate {
+    object CaptivePortal {
+        parameter "Enable" = true;
+        parameter "WANInterface" = "Device.IP.Interface.wan";
+        parameter "PortalURLs" = "detectportal.firefox.com,clients3.google.com,captive.apple.com,msftconnecttest.com,connectivitycheck.gstatic.com";
+
+        object LANInterface {
+            instance add(0, "br-lan") {
+                parameter "Enable" = true;
+                parameter "Interface" = "Device.IP.Interface.lan";
+                parameter "FASPath" = "/captive-portal/index.html";
+                parameter "FASPort" = 2080;
+                object Condition {
+                    parameter WANDown = true;
+                    parameter OnConnect = false;
+                }
+            }
+        }
+    }
+}
