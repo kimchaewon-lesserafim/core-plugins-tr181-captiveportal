@@ -169,6 +169,7 @@ int cp_opennds_dns_redirect_start(amxd_object_t* const lan_obj) {
     amxc_var_add_key(bool, &args, "Enable", true);
     amxc_var_add_key(cstring_t, &args, "Interface", amxc_string_get(interface, 0));
     amxc_var_add_key(cstring_t, &args, "IPAddresses", ip_address);
+    amxc_var_add_key(bool, &args, "Persistent", false);
 
     amxc_llist_for_each(it, urls_list) {
         amxc_string_t* url = amxc_string_from_llist_it(it);
