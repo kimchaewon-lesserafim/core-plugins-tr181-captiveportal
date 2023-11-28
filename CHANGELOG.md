@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.4 - 2023-11-28(08:11:41 +0000)
+
+### Fixes
+
+- [Captive Portal] Redirecting to local WebUI does not work
+
 ## Release v0.1.3 - 2023-11-23(15:33:20 +0000)
 
 ### Fixes
