@@ -68,6 +68,7 @@ static void cp_config_set_fixed(amxc_string_t* const config) {
     amxc_string_appendf(config, "%s", "\toption enabled 1\n");
     amxc_string_appendf(config, "%s", "\toption login_option_enabled '0'\n");
     amxc_string_appendf(config, "%s", "\toption auth_restore '0'\n");
+    amxc_string_appendf(config, "%s", "\toption fas_secure_enabled '0'\n");
 }
 
 static void cp_config_set_interface(amxc_string_t* const config, amxd_object_t* const object) {

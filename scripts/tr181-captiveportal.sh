@@ -4,6 +4,9 @@ ulimit -c ${ULIMIT_CONFIGURATION:-0}
 
 case $1 in
     start|boot)
+        if [[ -e "/etc/amx/tr181-captiveportal/webpage/lighttpd.conf" ]]; then
+            lighttpd -f "/etc/amx/tr181-captiveportal/webpage/lighttpd.conf"
+        fi
         tr181-captiveportal -D
             ;;
     stop)

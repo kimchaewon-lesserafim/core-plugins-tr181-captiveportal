@@ -43,3 +43,8 @@ ACLDIR ?= /etc/acl
 DOCDIR ?= $(PREFIX)share/doc/tr181-captiveportal
 PROCMONDIR ?= $(PREFIX)lib/processmonitor/scripts
 
+# default config options
+ifeq ($(DEFINE_ALL_BOOLEANS),y)
+CONFIG_SAH_AMX_TR181_CAPTIVEPORTAL_EXAMPLE ?= "y"
+endif
+

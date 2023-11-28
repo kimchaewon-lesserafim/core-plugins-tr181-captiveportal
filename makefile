@@ -37,6 +37,18 @@ install: all
 	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
 	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(DEST)$(INITDIR)/$(COMPONENT)
+ifeq ($(CONFIG_SAH_AMX_TR181_CAPTIVEPORTAL_EXAMPLE),y)
+	$(INSTALL) -D -p -m 0644 examples/index.html $(DEST)/etc/amx/$(COMPONENT)/webpage/index.html
+endif
+ifeq ($(CONFIG_SAH_AMX_TR181_CAPTIVEPORTAL_EXAMPLE),y)
+	$(INSTALL) -D -p -m 0644 examples/background.svg $(DEST)/etc/amx/$(COMPONENT)/webpage/background.svg
+endif
+ifeq ($(CONFIG_SAH_AMX_TR181_CAPTIVEPORTAL_EXAMPLE),y)
+	$(INSTALL) -D -p -m 0644 examples/sah-logo.svg $(DEST)/etc/amx/$(COMPONENT)/webpage/sah-logo.svg
+endif
+ifeq ($(CONFIG_SAH_AMX_TR181_CAPTIVEPORTAL_EXAMPLE),y)
+	$(INSTALL) -D -p -m 0644 examples/lighttpd.conf $(DEST)/etc/amx/$(COMPONENT)/webpage/lighttpd.conf
+endif
 
 package: all
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
@@ -49,6 +61,18 @@ package: all
 	$(INSTALL) -d -m 0755 $(PKGDIR)$(BINDIR)
 	ln -sfr $(PKGDIR)$(BINDIR)/amxrt $(PKGDIR)$(BINDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(PKGDIR)$(INITDIR)/$(COMPONENT)
+ifeq ($(CONFIG_SAH_AMX_TR181_CAPTIVEPORTAL_EXAMPLE),y)
+	$(INSTALL) -D -p -m 0644 examples/index.html $(PKGDIR)/etc/amx/$(COMPONENT)/webpage/index.html
+endif
+ifeq ($(CONFIG_SAH_AMX_TR181_CAPTIVEPORTAL_EXAMPLE),y)
+	$(INSTALL) -D -p -m 0644 examples/background.svg $(PKGDIR)/etc/amx/$(COMPONENT)/webpage/background.svg
+endif
+ifeq ($(CONFIG_SAH_AMX_TR181_CAPTIVEPORTAL_EXAMPLE),y)
+	$(INSTALL) -D -p -m 0644 examples/sah-logo.svg $(PKGDIR)/etc/amx/$(COMPONENT)/webpage/sah-logo.svg
+endif
+ifeq ($(CONFIG_SAH_AMX_TR181_CAPTIVEPORTAL_EXAMPLE),y)
+	$(INSTALL) -D -p -m 0644 examples/lighttpd.conf $(PKGDIR)/etc/amx/$(COMPONENT)/webpage/lighttpd.conf
+endif
 	cd $(PKGDIR) && $(TAR) -czvf ../$(COMPONENT)-$(VERSION).tar.gz .
 	cp $(PKGDIR)../$(COMPONENT)-$(VERSION).tar.gz .
 	make -C packages
