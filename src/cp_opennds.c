@@ -52,6 +52,7 @@
 **
 ****************************************************************************/
 
+#include <unistd.h>
 #include <string.h>
 
 #include "captive_portal.h"
@@ -71,6 +72,7 @@ static void process_stopped_cb(UNUSED const char* const sig_name,
     SAH_TRACEZ_INFO(ME, "Subprocess stopped");
     when_str_empty(state, exit);
 
+    unlink("/tmp/opennds.lock");
     amxp_slot_disconnect(NULL, PROC_STOPPED, process_stopped_cb);
 
     if(strcmp(state, "Stopping") == 0) {

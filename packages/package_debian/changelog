@@ -6,31 +6,31 @@ tr181-captiveportal (0.1.5) unstable; urgency=medium
 
 tr181-captiveportal (0.1.4) unstable; urgency=medium
 
-  * Issue: HOP-4933 [Captive Portal] Redirecting to local WebUI does not work
+  * [Captive Portal] Redirecting to local WebUI does not work
 
  -- SAH bot <sahbot@softathome.com>  Tue, 28 Nov 2023 08:11:41 +0000
 
 tr181-captiveportal (0.1.3) unstable; urgency=medium
 
-  * Issue: HOP-5076 [DNS] Hosts must not be persistent
+  * [DNS] Hosts must not be persistent
 
  -- SAH bot <sahbot@softathome.com>  Thu, 23 Nov 2023 15:33:21 +0000
 
 tr181-captiveportal (0.1.2) unstable; urgency=medium
 
-  * Issue: NET-5286 [Captive Portal] Disable captive portal until webpage is available
+  * [Captive Portal] Disable captive portal until webpage is available
 
  -- SAH bot <sahbot@softathome.com>  Tue, 14 Nov 2023 08:14:42 +0000
 
 tr181-captiveportal (0.1.1) unstable; urgency=medium
 
-  * Issue: HOP-4443 Add runtime dependency on opennds
+  * Add runtime dependency on opennds
 
  -- SAH bot <sahbot@softathome.com>  Mon, 13 Nov 2023 10:01:41 +0000
 
 tr181-captiveportal (0.1.0) unstable; urgency=medium
 
-  * Issue: HOP-4767 [Captive Portal] Implement amx captive portal plugin
+  * [Captive Portal] Implement amx captive portal plugin
 
  -- SAH bot <sahbot@softathome.com>  Thu, 02 Nov 2023 15:03:16 +0000
 
