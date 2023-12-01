@@ -80,10 +80,12 @@
 static amxd_dm_t dm;
 static amxb_bus_ctx_t* bus_ctx = NULL;
 static amxo_parser_t parser;
+static const char* config_odl = "../common/config.odl";
 static const char* cp_definition = "../../odl/tr181-captiveportal_definition.odl";
 static const char* cp_defaults = "../common/tr181-captiveportal_defaults.odl";
 static const char* dns_odl = "../common/dns.odl";
 static const char* device_odl = "../common/device.odl";
+static const char* userintf_odl = "../common/tr181-userinterface_definition.odl";
 
 static int count_commas(const char* str) {
     int count = 0;
@@ -114,9 +116,11 @@ int test_setup(UNUSED void** state) {
     amxo_resolver_ftab_add(&parser, "SetHost", AMXO_FUNC(_DNS_SetHost));
     amxo_resolver_ftab_add(&parser, "RemoveHost", AMXO_FUNC(_DNS_RemoveHost));
 
+    assert_int_equal(amxo_parser_parse_file(&parser, config_odl, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, cp_definition, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, dns_odl, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, device_odl, root_obj), 0);
+    assert_int_equal(amxo_parser_parse_file(&parser, userintf_odl, root_obj), 0);
 
     assert_int_equal(amxb_connect(&bus_ctx, "dummy:/tmp/dummy.sock"), 0);
     amxb_set_access(bus_ctx, AMXB_PUBLIC);
@@ -138,6 +142,7 @@ int test_teardown(UNUSED void** state) {
     amxd_dm_clean(&dm);
 
     test_unregister_dummy_be();
+    system("rm -r webpage/");
     return 0;
 }
 
@@ -148,6 +153,9 @@ void test_can_start_plugin(UNUSED void** state) {
 
 void test_can_load_defaults(UNUSED void** state) {
     amxd_object_t* object = NULL;
+    amxc_var_t params;
+
+    amxc_var_init(&params);
 
     will_return(__wrap_netmodel_openQuery_isUp, 0); // WAN query
     will_return(__wrap_netmodel_openQuery_isUp, 0); // LAN query
@@ -155,6 +163,17 @@ void test_can_load_defaults(UNUSED void** state) {
     object = amxd_dm_get_root(&dm);
     assert_int_equal(amxo_parser_parse_file(&parser, cp_defaults, object), 0);
     handle_events();
+
+    // Check that HTTPAccess instance is created and files have been moved
+    object = amxd_dm_findf(&dm, "UserInterface.HTTPAccess.[Alias == 'captive'].");
+    assert_non_null(object);
+    amxd_object_get_params(object, &params, amxd_dm_access_private);
+    amxc_var_dump(&params, STDOUT_FILENO);
+
+    assert_true(amxp_dir_is_directory("webpage/"));
+    assert_false(amxp_dir_is_empty("webpage/"));
+
+    amxc_var_clean(&params);
 }
 
 // Test to make sure subprocess does not start if LAN initialization is not done yet

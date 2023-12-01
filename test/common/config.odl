@@ -1,0 +1,7 @@
+%config {
+    // Source directory for HTTPAccess files
+    cp_httpaccess_src = "../../examples/";
+
+    // Destination directory for HTTPAccess files
+    cp_httpaccess_dst = "webpage/";
+}

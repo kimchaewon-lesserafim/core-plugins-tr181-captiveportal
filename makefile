@@ -29,6 +29,7 @@ clean:
 install: all
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(DEST)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_extra.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_extra.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/defaults
 	$(INSTALL) -D -p -m 0644 odl/defaults/* $(DEST)/etc/amx/$(COMPONENT)/defaults/
@@ -46,13 +47,11 @@ endif
 ifeq ($(CONFIG_SAH_AMX_TR181_CAPTIVEPORTAL_EXAMPLE),y)
 	$(INSTALL) -D -p -m 0644 examples/sah-logo.svg $(DEST)/etc/amx/$(COMPONENT)/webpage/sah-logo.svg
 endif
-ifeq ($(CONFIG_SAH_AMX_TR181_CAPTIVEPORTAL_EXAMPLE),y)
-	$(INSTALL) -D -p -m 0644 examples/lighttpd.conf $(DEST)/etc/amx/$(COMPONENT)/webpage/lighttpd.conf
-endif
 
 package: all
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_extra.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_extra.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)/defaults
 	$(INSTALL) -D -p -m 0644 odl/defaults/* $(PKGDIR)/etc/amx/$(COMPONENT)/defaults/
@@ -69,9 +68,6 @@ ifeq ($(CONFIG_SAH_AMX_TR181_CAPTIVEPORTAL_EXAMPLE),y)
 endif
 ifeq ($(CONFIG_SAH_AMX_TR181_CAPTIVEPORTAL_EXAMPLE),y)
 	$(INSTALL) -D -p -m 0644 examples/sah-logo.svg $(PKGDIR)/etc/amx/$(COMPONENT)/webpage/sah-logo.svg
-endif
-ifeq ($(CONFIG_SAH_AMX_TR181_CAPTIVEPORTAL_EXAMPLE),y)
-	$(INSTALL) -D -p -m 0644 examples/lighttpd.conf $(PKGDIR)/etc/amx/$(COMPONENT)/webpage/lighttpd.conf
 endif
 	cd $(PKGDIR) && $(TAR) -czvf ../$(COMPONENT)-$(VERSION).tar.gz .
 	cp $(PKGDIR)../$(COMPONENT)-$(VERSION).tar.gz .

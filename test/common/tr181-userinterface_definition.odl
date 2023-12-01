@@ -1,0 +1,103 @@
+%define {
+    /**
+        This object contains parameters relating to the user interface of the CPE.
+        @version 2.12
+    */
+    %persistent object UserInterface {
+        /**
+            Indicates whether or not the local user interface MUST require a password to be chosen by the user.
+                If false, the choice of whether or not a password is used is left to the user.
+            @version 2.12
+         */
+        %persistent bool PasswordRequired;
+
+        /**
+            Indicates whether or not a password to protect the local user interface of the CPE
+                MAY be selected by the user directly (i.e. Users.User.{i}.Password),
+                or MUST be equal to the password used by the LAN-side Auto-Configuration protocol (i.e. LANConfigSecurity.ConfigPassword).
+            @version 2.12
+         */
+        %persistent bool PasswordUserSelectable = true;
+
+        /**
+            Reset LANConfigSecurity.ConfigPassword to its factory value.
+            @version 2.12
+         */
+        void PasswordReset();
+
+        /**
+            Comma-separated list of strings. Indicates the protocols that are supported by the CPE for the purpose of remotely accessing the user interface. Each list item is an enumeration of:
+                HTTP (As defined in [RFC9110])
+                HTTPS (As defined in [RFC9110])
+            @version 2.12
+        */
+        %persistent csv_string HTTPAccessSupportedProtocols {
+            on action validate call check_enum
+                [ "HTTP", "HTTPS" ];
+            default "HTTP";
+        }
+
+        /**
+            Comma-separated list of strings. SSL options supported for HTTP access. Each list item is an enumeration of:
+                Default (Default certificate verification behaviour)
+                NeedClientCert (Only accept incoming connections when certificate is provided)
+                AcceptSelfSigned (Accept self signed certificates)
+                CheckHostName (Check that the domain name in the certificates matches the domain name of the server)
+                AcceptExpired (Accept not yet valid or expired certificates)
+                PeerNotVerified (Do not verify peer certificates)
+                NoENVCipherList (Ignore any cipher list set by the environment variable DEFAULT_CIPHER_SUITE)
+                PeerVerifiedOnce (Verify peer only on the initial TLS/SSL handshake)
+                NoResumptionOnRenegotiation (On renegotiation, server always restart a new session except for initial handshakes An an empty string causes this server instance to use the global TLS settings)
+            @version 2.12
+        */
+        %persistent csv_string HTTPAccessSupportedTLSOptions {
+            on action validate call check_enum
+                [
+                    "Default",
+                    "NeedClientCert",
+                    "AcceptSelfSigned",
+                    "CheckHostName",
+                    "AcceptExpired",
+                    "PeerNotVerifed",
+                    "NoENVCipherList",
+                    "PeerVerifiedOnce",
+                    "NoResumptionOnRenegotiation"
+                ];
+        }
+
+        /**
+            Comma-separated list of strings. Controller supported by the plugin
+        */
+        %protected csv_string HTTPAccessSupportedControllers {
+            default "mod-httpaccess-lighttpd";
+        }
+
+        /**
+            Access' controller.
+        */
+        %protected string Controller {
+            on action validate call check_is_in "UserInterface.HTTPAccessSupportedControllers";
+            default "mod-httpaccess-lighttpd";
+        }
+
+        /**
+            This object contains parameters relating to locally and remotely accessing the CPE's user interface.
+            Remote access is defined as any entity not on a local subnet attempting to connect to the CPE.
+            Remote access requires user authentication.
+            To provide remote access authentication the CPE MUST support a Users.User. object with at least one instance that has Users.User.{i}.RemoteAccessCapable set to true.
+            At most one entry in this table can exist with a given value for Alias, or with a given value for Order.
+            @version 2.16
+        */
+        %persistent object HTTPAccess[] {
+            counted with HTTPAccessNumberOfEntries;
+        }
+
+        /**
+            Check if credentials are valid.
+            Check if the username speficied has access to the HTTPAccess based on its AllowedRoles parameter and the user's RoleParticipation
+        */
+        %protected bool CheckCredentialsForAccess(%in string username, %in string password, %in string httpaccess);
+    }
+}
+
+include "tr181-httpaccess_definition.odl";

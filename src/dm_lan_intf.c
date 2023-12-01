@@ -61,6 +61,7 @@
 #include "cp_utils.h"
 #include "cp_config.h"
 #include "cp_opennds.h"
+#include "cp_httpaccess.h"
 
 static int cp_lan_intf_new(cp_lan_intf_t** lan_intf) {
     int retval = -1;
@@ -325,6 +326,7 @@ static void lan_added_and_enabled(amxd_object_t* const object) {
         goto exit;
     }
     lan_query_open(object);
+    cp_httpaccess_init(object);
 
 exit:
     return;

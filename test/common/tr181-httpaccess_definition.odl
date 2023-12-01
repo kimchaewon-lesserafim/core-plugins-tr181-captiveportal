@@ -1,0 +1,198 @@
+%define {
+    /**
+        This object contains parameters relating to locally and remotely accessing the CPE's user interface.
+        Remote access is defined as any entity not on a local subnet attempting to connect to the CPE.
+        Remote access requires user authentication.
+        To provide remote access authentication the CPE MUST support a Users.User. object with at least one instance that has Users.User.{i}.RemoteAccessCapable set to true.
+        At most one entry in this table can exist with a given value for Alias, or with a given value for Order.
+        @version 2.16
+    */
+    select UserInterface.HTTPAccess {
+        on action destroy call dm_httpaccess_destroyed;
+        /**
+            Enables/Disables remotely accessing the CPE's user interface.
+            @version 2.16
+        */
+        %persistent bool Enable {
+            default false;
+        }
+
+        /**
+            A non-volatile unique key used to reference this instance. Alias
+            provides a mechanism for a Controller to label this instance for
+            future reference.
+
+            The following mandatory constraints MUST be enforced:
+
+            The value MUST NOT be empty.  The value MUST start with a letter.
+            If the value is not assigned by the Controller at creation time,
+            the Agent MUST assign a value with an "cpe-" prefix.
+
+            If the value isn't assigned by the Controller on creation, the
+            Agent MUST choose an initial value that doesn't conflict with any
+            existing entries.
+
+            This is a non-functional key and its value MUST NOT change once
+            it's been assigned by the Controller or set internally by the
+            Agent.
+            @version 2.16
+        */
+        %persistent %unique %key string Alias {
+            on action validate call check_maximum_length 64;
+        }
+
+        /**
+            Position of the HTTPAccess entry in the order of precedence. A value of 1' indicates the first entry considered (highest precedence).
+            For each packet, the highest ordered entry that matches the Host: HTTP header and path prefix is applied. All lower Order entries are ignored.
+            When this value is modified, if the value matches that of an existing entry,
+            the Order value for the existing entry and all lower Order'' entries is incremented (lowered in precedence) to ensure uniqueness of this value.
+            A deletion causes Order values to be compacted. When a value is changed, incrementing occurs before compaction.
+            The value of Order on creation of a HTTPAccess table entry MUST be one greater than the largest current value (initially assigned the lowest precedence).
+            @version 2.16
+        */
+        %persistent uint32 Order;
+
+        /**
+            Status of web server instance. Enumeration of:
+                Up (Indicates that the web server instance is enabled and working)
+                Down (Indicates that the web server instance is disabled and thus not working)
+                Error (MAY be used by the web server instance to indicate a locally defined error condition, OPTIONAL)
+            @version 2.16
+        */
+        %read-only string Status {
+            default "Down";
+            on action validate call check_enum
+                ["Down", "Up", "Error"];
+        }
+
+        /**
+            This parameter describes the possible access types. Enumeration of:
+
+                RemoteAccess (Indicates that the web server instance should be used for remote access)
+                LocalAccess (Indicates that the web server instance should be used for local access)
+            @version 2.16
+        */
+        %persistent string AccessType {
+            default "LocalAccess";
+            on action validate call check_enum
+                ["RemoteAccess", "LocalAccess"];
+        }
+
+        /**
+            The value MUST be the IP Addresses that will be allowed to access this HTTPAccess.
+        */
+        %persistent csv_string AllowedAddresses {
+            on action validate call check_maximum_length 256;
+        }
+
+        /**
+            The value MUST be the Path Name of a row in the Users.Role table.
+            If the referenced object is deleted, the parameter value MUST be set to an empty string.
+            Only allow users, defined in Users.User., to access this web server instance that have the following roles assigned that are defined in Users.Role..
+            @version 2.16
+        */
+        %persistent csv_string AllowedRoles {
+            on action validate call check_maximum_length 256;
+            on action validate call csv_values_matches_regexp "^(Device\.)?(Users\.Role\..+)$";
+            on action validate call check_is_object_ref;
+            on action write call set_object_ref;
+            on action destroy call destroy_object_ref;
+        }
+
+        /**
+            The value MUST be the Path Name of a row in the IP.Interface table.
+            If the referenced object is deleted, the parameter value MUST be set to an empty string.
+            The IP Interface associated with the Server entry.
+            @version 2.16
+        */
+        %persistent string Interface {
+            on action validate call check_maximum_length 256;
+        }
+
+        /**
+            Listen port number.
+            @version 2.16
+        */
+        %persistent uint32 Port {
+            on action validate call check_range [1, 65535];
+            default "80";
+        }
+
+        /**
+            The value MUST be a member of the list reported by the HTTPAccessSupportedProtocols parameter. Protocol being used.
+            @version 2.16
+        */
+        %persistent string Protocol {
+            default "HTTP";
+            on action validate call check_maximum_length 256;
+            on action validate call check_is_in "UserInterface.HTTPAccessSupportedProtocols";
+        }
+
+        /**
+            Comma-separated list of strings.
+            Comparing the Host: HTTP header in an incoming request which will result in the request being routed to this instance, in the case that the device supports Virtual Hosting.
+            If this string is empty then this instance acts as a "default" host, i.e. it will handle requests for which the Host header does not match any other instance.
+            @version 2.16
+        */
+        %persistent csv_string AllowedHosts {
+            on action validate call check_maximum_length 256;
+        }
+
+        /**
+            Comma-separated list of strings. Each string must be a partial path which will result in an incoming request being routed to this instance.
+            @version 2.16
+        */
+        %persistent csv_string AllowedPathPrefix {
+            on action validate call check_maximum_length 256;
+        }
+
+        /**
+            Number of unsuccessful login attempts since the last successful login
+            @version 2.16
+        */
+        %persistent %read-only uint32 '${prefix_}LoginAttempts' {
+            default 0;
+        }
+
+        /**
+            Describe how to configure the access
+            @version 1.0
+        */
+        %persistent object '${prefix_}HTTPConfig' {
+            /**
+                The type of this access. Enumaration of:
+                    Default (Use the default configuration of the server for this access)
+                    Proxy (Proxy to another server describe by ProxyIP and ProxyPort)
+                    VHost (Change the root of the served pages)
+                @version 1.0
+            */
+            %persistent string Type {
+                on action validate call check_enum ["Default", "Proxy", "VHost"];
+                default "Default";
+            }
+
+            /**
+                IP Address of the HTTP server to proxy to.
+                @version 1.0
+            */
+            %persistent string ProxyIP;
+
+            /**
+                Port of the HTTP server to proxy to.
+                @version 1.0
+            */
+            %persistent uint32 ProxyPort {
+                on action validate call check_range [1, 65535];
+                default 8080;
+            }
+
+            /**
+                Document Root of the served pages.
+                @version 1.0
+            */
+            %persistent string VHostDocumentRoot {
+                default "";
+            }
+        }
+    }
+}

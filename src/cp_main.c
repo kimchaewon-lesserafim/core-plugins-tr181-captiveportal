@@ -127,10 +127,10 @@ int _cp_main(int reason,
              amxo_parser_t* parser) {
     int retval = 0;
     switch(reason) {
-    case 0:     // START
+    case AMXO_START:
         retval = cp_init(dm, parser);
         break;
-    case 1:     // STOP
+    case AMXO_STOP:
         cp_clean();
         break;
     }

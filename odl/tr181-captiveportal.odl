@@ -29,13 +29,22 @@
         keep-all = true
     };
 
+    // opennds configuration file
     cp_cfg_file = "/etc/config/opennds";
+
+    // Source directory for HTTPAccess files
+    cp_httpaccess_src = "${cfg-dir}/${name}/webpage/";
+
+    // Destination directory for HTTPAccess files
+    // TODO: remove path duplication in HTTPAccess module
+    cp_httpaccess_dst = "/webui/captive-portal/captive-portal/";
 }
 
 import "${name}.so" as "${name}";
 import "mod-dmext.so";
 
 #include "mod_sahtrace.odl";
+#include "${name}_extra.odl";
 include "${definition_file}";
 
 requires "Device.IP.";
