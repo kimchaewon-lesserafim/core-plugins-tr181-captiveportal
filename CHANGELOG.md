@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.0 - 2023-12-01(15:52:57 +0000)
+
+### New
+
+- [Captive Portal] Host captive portal page via HTTPAccess
+- Remove file lock when opennds stops
+
 ## Release v0.1.5 - 2023-11-28(11:18:03 +0000)
 
 ### Other
