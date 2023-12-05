@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.0 - 2023-12-05(12:26:44 +0000)
+
+### New
+
+- [Captive Portal] Need to handle changes in LAN IP address
+
 ## Release v0.2.0 - 2023-12-01(15:52:57 +0000)
 
 ### New

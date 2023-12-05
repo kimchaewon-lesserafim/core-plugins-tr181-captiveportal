@@ -1,3 +1,9 @@
+tr181-captiveportal (0.3.0) unstable; urgency=medium
+
+  * [Captive Portal] Need to handle changes in LAN IP address
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 05 Dec 2023 12:26:44 +0000
+
 tr181-captiveportal (0.2.0) unstable; urgency=medium
 
   * [Captive Portal] Host captive portal page via HTTPAccess
