@@ -31,8 +31,8 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_extra.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_extra.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
-	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/defaults
-	$(INSTALL) -D -p -m 0644 odl/defaults/* $(DEST)/etc/amx/$(COMPONENT)/defaults/
+	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/defaults.d
+	$(INSTALL) -D -p -m 0644 odl/defaults.d/* $(DEST)/etc/amx/$(COMPONENT)/defaults.d/
 	$(INSTALL) -d -m 0755 $(DEST)$(PROCMONDIR)
 	ln -sfr $(DEST)$(INITDIR)/$(COMPONENT) $(DEST)$(PROCMONDIR)/$(COMPONENT)
 	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
@@ -53,8 +53,8 @@ package: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_extra.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_extra.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
-	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)/defaults
-	$(INSTALL) -D -p -m 0644 odl/defaults/* $(PKGDIR)/etc/amx/$(COMPONENT)/defaults/
+	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)/defaults.d
+	$(INSTALL) -D -p -m 0644 odl/defaults.d/* $(PKGDIR)/etc/amx/$(COMPONENT)/defaults.d/
 	$(INSTALL) -d -m 0755 $(PKGDIR)$(PROCMONDIR)
 	ln -sfr $(PKGDIR)$(INITDIR)/$(COMPONENT) $(PKGDIR)$(PROCMONDIR)/$(COMPONENT)
 	$(INSTALL) -d -m 0755 $(PKGDIR)$(BINDIR)
