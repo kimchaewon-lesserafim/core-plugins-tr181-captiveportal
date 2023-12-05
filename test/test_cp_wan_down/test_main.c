@@ -70,6 +70,7 @@ int main(void) {
         cmocka_unit_test(test_wan_up_stops_subproc),
         cmocka_unit_test(test_state_updates_on_proc_stopped),
         cmocka_unit_test(test_toggle_lan_intf_when_wan_down),
+        cmocka_unit_test(test_can_handle_lan_ip_change),
     };
     return cmocka_run_group_tests(tests, test_setup, test_teardown);
 }

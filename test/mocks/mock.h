@@ -57,9 +57,9 @@
 
 #include <netmodel/common_api.h>
 
-netmodel_callback_t test_netmodel_lan_intf_up_callback_get(void);
-
 netmodel_callback_t test_netmodel_wan_intf_up_callback_get(void);
+
+netmodel_callback_t test_netmodel_lan_intf_ip_callback_get(void);
 
 netmodel_query_t* __wrap_netmodel_openQuery_isUp(const char* intf,
                                                  const char* subscriber,
@@ -67,6 +67,13 @@ netmodel_query_t* __wrap_netmodel_openQuery_isUp(const char* intf,
                                                  const char* traverse,
                                                  netmodel_callback_t handler,
                                                  void* userdata);
+
+netmodel_query_t* __wrap_netmodel_openQuery_luckyAddrAddress(const char* intf,
+                                                             const char* subscriber,
+                                                             const char* flag,
+                                                             const char* traverse,
+                                                             netmodel_callback_t handler,
+                                                             void* userdata);
 
 void __wrap_netmodel_closeQuery(netmodel_query_t* query);
 

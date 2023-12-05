@@ -67,5 +67,6 @@ void test_lan_intf_up_when_wan_down(void** state);
 void test_wan_up_stops_subproc(void** state);
 void test_state_updates_on_proc_stopped(void** state);
 void test_toggle_lan_intf_when_wan_down(void** state);
+void test_can_handle_lan_ip_change(void** state);
 
 #endif //__TEST_CP_WAN_DOWN_H__

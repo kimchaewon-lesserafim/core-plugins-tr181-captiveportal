@@ -89,7 +89,7 @@ typedef struct _cp_app {
 
 typedef struct _cp_lan_intf {
     amxc_var_t* dns_aliases;
-    netmodel_query_t* lan_query;
+    netmodel_query_t* lan_ip_query;
 } cp_lan_intf_t;
 
 amxd_dm_t* cp_get_dm(void);

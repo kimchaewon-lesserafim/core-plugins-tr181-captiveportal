@@ -85,9 +85,9 @@ static void cp_lan_intf_delete(cp_lan_intf_t** lan_intf) {
         amxc_var_delete(&(*lan_intf)->dns_aliases);
         (*lan_intf)->dns_aliases = NULL;
     }
-    if((*lan_intf)->lan_query != NULL) {
-        netmodel_closeQuery((*lan_intf)->lan_query);
-        (*lan_intf)->lan_query = NULL;
+    if((*lan_intf)->lan_ip_query != NULL) {
+        netmodel_closeQuery((*lan_intf)->lan_ip_query);
+        (*lan_intf)->lan_ip_query = NULL;
     }
     free(*lan_intf);
     *lan_intf = NULL;
@@ -257,18 +257,18 @@ exit:
     return retval;
 }
 
-static void lan_intf_up_cb(UNUSED const char* sig_name,
-                           const amxc_var_t* data,
-                           UNUSED void* priv) {
-    bool isup = amxc_var_dyncast(bool, data);
+static void lan_ip_retrieved(UNUSED const char* sig_name,
+                             const amxc_var_t* data,
+                             UNUSED void* priv) {
+    const char* ip = amxc_var_constcast(cstring_t, data);
     amxd_object_t* object = (amxd_object_t*) priv;
     amxc_string_t* dotted_path = NULL;
     bool wan_up = false;
     char* state = NULL;
 
-    when_false_trace(isup, exit, WARNING, "LAN interface down");
+    when_str_empty_trace(ip, exit, WARNING, "LAN IP is empty string");
 
-    SAH_TRACEZ_INFO(ME, "LAN interface up");
+    SAH_TRACEZ_INFO(ME, "Got LAN IP %s", ip);
     cp_config_generate_file(object);
     lan_dhcpv4_option_update(object, true);
     dm_cp_set_value(object, "Status", "Enabled");
@@ -276,8 +276,13 @@ static void lan_intf_up_cb(UNUSED const char* sig_name,
     dotted_path = dm_cp_wan_intf_get_dotted();
     when_null(dotted_path, exit);
 
-    wan_up = netmodel_isUp(amxc_string_get(dotted_path, 0), "ipv4-up", "down");
     state = dm_cp_get_state();
+    if(strcmp(state, "Running") == 0) {
+        cp_opennds_dns_redirect_stop(object);
+        cp_opennds_dns_redirect_start(object);
+    }
+
+    wan_up = netmodel_isUp(amxc_string_get(dotted_path, 0), "ipv4-up", "down");
     if(wan_up) {
         SAH_TRACEZ_INFO(ME, "WAN is up");
         cp_wan_network_up(state, object);
@@ -293,16 +298,16 @@ exit:
 }
 
 static void lan_query_open(amxd_object_t* object) {
-    netmodel_query_t* lan_query = NULL;
     amxc_string_t* dotted_path = dm_lan_intf_get_dotted(object);
     cp_lan_intf_t* lan_intf = (cp_lan_intf_t*) object->priv;
 
     when_null_trace(dotted_path, exit, ERROR, "No interface configured");
+    when_not_null(lan_intf->lan_ip_query, exit);
 
-    SAH_TRACEZ_INFO(ME, "Opening ipv4-up query for %s", amxc_string_get(dotted_path, 0));
-    lan_query = netmodel_openQuery_isUp(amxc_string_get(dotted_path, 0), ME, "ipv4-up", "down", lan_intf_up_cb, object);
-    when_null_trace(lan_query, exit, ERROR, "Failed to open query");
-    lan_intf->lan_query = lan_query;
+    SAH_TRACEZ_INFO(ME, "Opening luckyAddrAddress query for %s", amxc_string_get(dotted_path, 0));
+    lan_intf->lan_ip_query = netmodel_openQuery_luckyAddrAddress(amxc_string_get(dotted_path, 0), ME, "ipv4",
+                                                                 "down", lan_ip_retrieved, object);
+    when_null_trace(lan_intf->lan_ip_query, exit, ERROR, "Failed to open query");
 
 exit:
     amxc_string_delete(&dotted_path);
@@ -310,11 +315,11 @@ exit:
 
 static void lan_query_close(amxd_object_t* const object) {
     cp_lan_intf_t* lan_intf = (cp_lan_intf_t*) object->priv;
-    netmodel_closeQuery(lan_intf->lan_query);
-    lan_intf->lan_query = NULL;
+    netmodel_closeQuery(lan_intf->lan_ip_query);
+    lan_intf->lan_ip_query = NULL;
 }
 
-static void lan_added_and_enabled(amxd_object_t* const object) {
+void dm_lan_added_and_enabled(amxd_object_t* const object) {
     if(object->priv == NULL) {
         cp_lan_intf_t* lan_intf = NULL;
         int retval = cp_lan_intf_new(&lan_intf);
@@ -341,7 +346,7 @@ void _dm_lan_intf_added(UNUSED const char* const sig_name,
     when_null(object, exit);
 
     SAH_TRACEZ_INFO(ME, "Enabled LANInterface instance added");
-    lan_added_and_enabled(object);
+    dm_lan_added_and_enabled(object);
 
 exit:
     return;
@@ -355,7 +360,7 @@ void _dm_lan_intf_enabled(UNUSED const char* const sig_name,
     when_null(object, exit);
 
     SAH_TRACEZ_INFO(ME, "LANInterface instance enabled");
-    lan_added_and_enabled(object);
+    dm_lan_added_and_enabled(object);
 
 exit:
     return;
@@ -408,7 +413,6 @@ amxd_status_t _dm_lan_intf_cleanup(amxd_object_t* object,
 exit:
     return status;
 }
-
 
 amxc_string_t* dm_lan_intf_get_dotted(amxd_object_t* const lan_obj) {
     char* interface = amxd_object_get_value(cstring_t, lan_obj, "Interface", NULL);

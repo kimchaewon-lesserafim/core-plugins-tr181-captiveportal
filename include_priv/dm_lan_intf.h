@@ -60,6 +60,8 @@ extern "C"
 {
 #endif
 
+void dm_lan_added_and_enabled(amxd_object_t* const object);
+
 void _dm_lan_intf_added(const char* const sig_name,
                         const amxc_var_t* const data,
                         void* const priv);

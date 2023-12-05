@@ -155,6 +155,7 @@ int cp_opennds_dns_redirect_start(amxd_object_t* const lan_obj) {
 
     amxc_var_init(&ret);
     amxc_var_init(&args);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
 
     when_null_trace(lan_obj, exit, WARNING, "LAN object is NULL");
     amxc_var_new(&dns_aliases);
@@ -166,15 +167,14 @@ int cp_opennds_dns_redirect_start(amxd_object_t* const lan_obj) {
     when_null_trace(urls_list, exit, WARNING, "No Portal URLs to redirect");
     when_str_empty(ip_address, exit);
 
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &args, "Origin", "DHCPv4");
-    amxc_var_add_key(bool, &args, "Enable", true);
-    amxc_var_add_key(cstring_t, &args, "Interface", amxc_string_get(interface, 0));
-    amxc_var_add_key(cstring_t, &args, "IPAddresses", ip_address);
-    amxc_var_add_key(bool, &args, "Persistent", false);
-
     amxc_llist_for_each(it, urls_list) {
         amxc_string_t* url = amxc_string_from_llist_it(it);
+        amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+        amxc_var_add_key(cstring_t, &args, "Origin", "DHCPv4");
+        amxc_var_add_key(bool, &args, "Enable", true);
+        amxc_var_add_key(cstring_t, &args, "Interface", amxc_string_get(interface, 0));
+        amxc_var_add_key(cstring_t, &args, "IPAddresses", ip_address);
+        amxc_var_add_key(bool, &args, "Persistent", false);
         args_set_alias_and_name(&args, url, netdev_name, i, dns_aliases);
         retval = amxb_call(ctx, "DNS.", "SetHost", &args, &ret, 5);
         if(retval != 0) {

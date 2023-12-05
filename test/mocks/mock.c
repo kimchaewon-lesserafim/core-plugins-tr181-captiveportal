@@ -69,16 +69,17 @@
 
 #include "mock.h"
 #include "common.h"
+#include "captive_portal.h"
 
 static netmodel_callback_t wan_intf_up = NULL;
-static netmodel_callback_t lan_intf_up = NULL;
-
-netmodel_callback_t test_netmodel_lan_intf_up_callback_get(void) {
-    return lan_intf_up;
-}
+static netmodel_callback_t lan_intf_ip_changed = NULL;
 
 netmodel_callback_t test_netmodel_wan_intf_up_callback_get(void) {
     return wan_intf_up;
+}
+
+netmodel_callback_t test_netmodel_lan_intf_ip_callback_get(void) {
+    return lan_intf_ip_changed;
 }
 
 netmodel_query_t* __wrap_netmodel_openQuery_isUp(UNUSED const char* intf,
@@ -86,18 +87,25 @@ netmodel_query_t* __wrap_netmodel_openQuery_isUp(UNUSED const char* intf,
                                                  UNUSED const char* flag,
                                                  UNUSED const char* traverse,
                                                  netmodel_callback_t handler,
-                                                 void* userdata) {
+                                                 UNUSED void* userdata) {
     netmodel_query_t* query = NULL;
     int rv = mock_type(int);
     if(rv == 0) {
         query = (netmodel_query_t*) calloc(1, 100);
-        if(userdata == NULL) {
-            wan_intf_up = handler;
-        } else {
-            lan_intf_up = handler;
-        }
+        wan_intf_up = handler;
     }
 
+    return query;
+}
+
+netmodel_query_t* __wrap_netmodel_openQuery_luckyAddrAddress(UNUSED const char* intf,
+                                                             UNUSED const char* subscriber,
+                                                             UNUSED const char* flag,
+                                                             UNUSED const char* traverse,
+                                                             netmodel_callback_t handler,
+                                                             UNUSED void* userdata) {
+    netmodel_query_t* query = (netmodel_query_t*) calloc(1, 100);
+    lan_intf_ip_changed = handler;
     return query;
 }
 
@@ -110,16 +118,25 @@ bool __wrap_netmodel_isUp(UNUSED const char* intf, UNUSED const char* flag, UNUS
 }
 
 amxc_var_t* __wrap_netmodel_luckyAddr(UNUSED const char* intf, UNUSED const char* flag, UNUSED const char* traverse) {
+    amxd_dm_t* dm = cp_get_dm();
+    amxd_object_t* object = amxd_dm_findf(dm, "Device.IP.Interface.lan.IPv4Address.lan.");
+    char* ip_addr = amxd_object_get_value(cstring_t, object, "IPAddress", NULL);
     amxc_var_t* result = NULL;
+
     amxc_var_new(&result);
+
     amxc_var_set_type(result, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, result, "Address", "192.168.1.1");
+    amxc_var_add_key(cstring_t, result, "Address", ip_addr);
     amxc_var_add_key(cstring_t, result, "NetDevName", "br-lan");
+    free(ip_addr);
     return result;
 }
 
 char* __wrap_netmodel_luckyAddrAddress(UNUSED const char* intf, UNUSED const char* flag, UNUSED const char* traverse) {
-    return strdup("192.168.1.1");
+    amxd_dm_t* dm = cp_get_dm();
+    amxd_object_t* object = amxd_dm_findf(dm, "Device.IP.Interface.lan.IPv4Address.lan.");
+    char* ip_addr = amxd_object_get_value(cstring_t, object, "IPAddress", NULL);
+    return ip_addr;
 }
 
 int __wrap_amxp_proc_ctrl_start(amxp_proc_ctrl_t* proc, UNUSED uint32_t minutes, UNUSED amxc_var_t* settings) {

@@ -60,8 +60,10 @@
 #include <amxp/amxp.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_object.h>
+#include <amxd/amxd_transaction.h>
 
 #include "common.h"
+#include "captive_portal.h"
 
 static int sfd;
 static int num_cbs = 0;
@@ -104,16 +106,37 @@ amxd_status_t _DNS_SetHost(UNUSED amxd_object_t* object,
                            UNUSED amxd_function_t* func,
                            UNUSED amxc_var_t* args,
                            UNUSED amxc_var_t* ret) {
+    amxd_dm_t* dm = cp_get_dm();
+    amxd_status_t status = amxd_status_ok;
+    amxd_trans_t trans;
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "DNS.Host.");
+    amxd_trans_add_inst(&trans, 0, GET_CHAR(args, "Alias"));
+    amxd_trans_set_value(cstring_t, &trans, "IPAddress", GET_CHAR(args, "IPAddresses"));
+    amxd_trans_apply(&trans, dm);
+    amxd_trans_clean(&trans);
+
     num_cbs++;
-    return amxd_status_ok;
+    return status;
 }
 
 amxd_status_t _DNS_RemoveHost(UNUSED amxd_object_t* object,
                               UNUSED amxd_function_t* func,
                               UNUSED amxc_var_t* args,
                               UNUSED amxc_var_t* ret) {
+    amxd_dm_t* dm = cp_get_dm();
+    amxd_status_t status = amxd_status_ok;
+    amxd_trans_t trans;
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "DNS.Host.");
+    amxd_trans_del_inst(&trans, 0, GET_CHAR(args, "Alias"));
+    amxd_trans_apply(&trans, dm);
+    amxd_trans_clean(&trans);
+
     num_cbs--;
-    return amxd_status_ok;
+    return status;
 }
 
 int common_get_num_cbs(void) {

@@ -252,7 +252,9 @@ int cp_httpaccess_init(amxd_object_t* lan_obj) {
 
     SAH_TRACEZ_INFO(ME, "Initialize HTTPAccess");
     retval = cp_httpaccess_copy_files();
-    when_failed(retval, exit);
+    if(retval != 0) {
+        SAH_TRACEZ_NOTICE(ME, "Did not copy webpage files");
+    }
 
     if(!cp_httpaccess_exists()) {
         retval = cp_httpaccess_add(lan_obj);

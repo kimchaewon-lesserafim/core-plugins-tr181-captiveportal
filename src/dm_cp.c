@@ -54,9 +54,17 @@
 
 #include "captive_portal.h"
 #include "dm_cp.h"
+#include "dm_lan_intf.h"
 #include "cp_utils.h"
 #include "cp_wan.h"
 #include "cp_opennds.h"
+
+static int cb_lan_enabled(UNUSED amxd_object_t* start_object,
+                          amxd_object_t* matching_object,
+                          UNUSED void* priv) {
+    dm_lan_added_and_enabled(matching_object);
+    return 0;
+}
 
 int dm_cp_set_value(amxd_object_t* object, const char* param, const char* value) {
     int retval = -1;
@@ -95,9 +103,11 @@ char* dm_cp_get_state(void) {
 void _dm_cp_enabled(UNUSED const char* const sig_name,
                     UNUSED const amxc_var_t* const data,
                     UNUSED void* const priv) {
+    amxd_object_t* object = amxd_dm_findf(cp_get_dm(), "CaptivePortal.");
     SAH_TRACEZ_INFO(ME, "CaptivePortal global enable is true");
     dm_cp_set_value(NULL, "Status", "Enabled");
     cp_wan_query_open();
+    amxd_object_for_all(object, "LANInterface.[Enable==true].", cb_lan_enabled, NULL);
 }
 
 void _dm_cp_disabled(UNUSED const char* const sig_name,

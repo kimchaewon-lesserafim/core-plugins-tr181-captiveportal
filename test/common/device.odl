@@ -17,6 +17,10 @@
         object IP {
             object Interface[] {
                 %unique %key string Alias;
+                object IPv4Address[] {
+                    %unique %key string Alias;
+                    string IPAddress = "192.168.1.1";
+                }
             }
         }
     }
@@ -27,6 +31,10 @@
         instance add(0, "lan");
     }
     object Device.IP.Interface {
-        instance add(0, "lan");
+        instance add(0, "lan") {
+            object IPv4Address {
+                instance add(0, "lan");
+            }
+        }
     }
 }

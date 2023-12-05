@@ -158,7 +158,6 @@ void test_can_load_defaults(UNUSED void** state) {
     amxc_var_init(&params);
 
     will_return(__wrap_netmodel_openQuery_isUp, 0); // WAN query
-    will_return(__wrap_netmodel_openQuery_isUp, 0); // LAN query
 
     object = amxd_dm_get_root(&dm);
     assert_int_equal(amxo_parser_parse_file(&parser, cp_defaults, object), 0);
@@ -201,20 +200,21 @@ void test_lan_init_not_done(UNUSED void** state) {
     free(subproc_state);
 }
 
-// LAN interface down on startup does nothing
+// No LAN IP on startup does nothing
 void test_lan_intf_down_cb(UNUSED void** state) {
     amxc_var_t data;
-    netmodel_callback_t intf_up = NULL;
+    netmodel_callback_t lan_ip_cb = NULL;
     amxd_object_t* object = amxd_dm_findf(&dm, "CaptivePortal.LANInterface.1.");
 
     amxc_var_init(&data);
-    amxc_var_set(bool, &data, false);
+    amxc_var_set(cstring_t, &data, "");
 
-    intf_up = test_netmodel_lan_intf_up_callback_get();
-    assert_non_null(intf_up);
+    lan_ip_cb = test_netmodel_lan_intf_ip_callback_get();
+    assert_non_null(lan_ip_cb);
 
-    intf_up(NULL, &data, object);
+    lan_ip_cb(NULL, &data, object);
     handle_events();
+    amxc_var_clean(&data);
 }
 
 // LAN interface up when WAN is up will only generate config file and set DHCP option
@@ -222,19 +222,19 @@ void test_lan_intf_up_when_wan_up(UNUSED void** state) {
     char* value = NULL;
     amxd_object_t* object = amxd_dm_findf(&dm, "CaptivePortal.LANInterface.1.");
     char* subproc_state = NULL;
-    netmodel_callback_t intf_up = NULL;
+    netmodel_callback_t lan_ip_cb = NULL;
     amxc_var_t data;
 
     amxc_var_init(&data);
 
-    amxc_var_set(bool, &data, true);
+    amxc_var_set(cstring_t, &data, "192.168.1.1");
 
-    intf_up = test_netmodel_lan_intf_up_callback_get();
-    assert_non_null(intf_up);
+    lan_ip_cb = test_netmodel_lan_intf_ip_callback_get();
+    assert_non_null(lan_ip_cb);
 
     // Assume WAN up
     will_return(__wrap_netmodel_isUp, true);
-    intf_up(NULL, &data, object);
+    lan_ip_cb(NULL, &data, object);
 
     handle_events();
     object = amxd_dm_findf(&dm, "Device.DHCPv4.Server.Pool.lan.Option.captive-portal.");
@@ -244,6 +244,7 @@ void test_lan_intf_up_when_wan_up(UNUSED void** state) {
     // Value starts with 'http://' hexadecimally encoded
     assert_true(strncmp(value, "687474703A2F2F", 14) == 0);
 
+    amxc_var_clean(&data);
     free(value);
 }
 
@@ -254,20 +255,20 @@ void test_lan_intf_up_when_wan_down(UNUSED void** state) {
     const char* portal_urls = NULL;
     amxd_object_t* object = amxd_dm_findf(&dm, "CaptivePortal.LANInterface.1.");
     char* subproc_state = NULL;
-    netmodel_callback_t intf_up = NULL;
+    netmodel_callback_t lan_ip_cb = NULL;
 
     amxc_var_init(&data);
     amxc_var_init(&params);
 
-    amxc_var_set(bool, &data, true);
+    amxc_var_set(cstring_t, &data, "192.168.1.1");
 
-    intf_up = test_netmodel_lan_intf_up_callback_get();
-    assert_non_null(intf_up);
+    lan_ip_cb = test_netmodel_lan_intf_ip_callback_get();
+    assert_non_null(lan_ip_cb);
 
     // Assume WAN down
     will_return(__wrap_netmodel_isUp, false);
     will_return(__wrap_amxp_proc_ctrl_start, 0);
-    intf_up(NULL, &data, object);
+    lan_ip_cb(NULL, &data, object);
     handle_events();
 
     object = amxd_dm_findf(&dm, "CaptivePortal");
@@ -353,6 +354,7 @@ void test_toggle_lan_intf_when_wan_down(UNUSED void** state) {
     amxc_var_t data;
     amxd_trans_t trans;
     netmodel_callback_t intf_up = NULL;
+    netmodel_callback_t lan_ip_cb = NULL;
     amxd_object_t* object = amxd_dm_findf(&dm, "CaptivePortal.LANInterface.1.");
 
     amxc_var_init(&data);
@@ -378,8 +380,7 @@ void test_toggle_lan_intf_when_wan_down(UNUSED void** state) {
     assert_int_equal(amxp_sigmngr_emit_signal(NULL, PROC_STOPPED, NULL), 0);
     handle_events();
 
-    // Enable will open query
-    will_return(__wrap_netmodel_openQuery_isUp, 0); // LAN query
+    // Enable LANInterface
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "CaptivePortal.LANInterface.1.");
     amxd_trans_set_value(bool, &trans, "Enable", true);
@@ -388,21 +389,92 @@ void test_toggle_lan_intf_when_wan_down(UNUSED void** state) {
     handle_events();
 
     // Call open query callback function
-    intf_up = test_netmodel_lan_intf_up_callback_get();
-    assert_non_null(intf_up);
+    lan_ip_cb = test_netmodel_lan_intf_ip_callback_get();
+    assert_non_null(lan_ip_cb);
 
     will_return(__wrap_netmodel_isUp, false);
     will_return(__wrap_amxp_proc_ctrl_start, 0);
-    amxc_var_set(bool, &data, true);
-    intf_up(NULL, &data, object);
+    amxc_var_set(cstring_t, &data, "192.168.1.1");
+    lan_ip_cb(NULL, &data, object);
     handle_events();
 
     // Set WAN back up
-    intf_up = test_netmodel_wan_intf_up_callback_get();
-    assert_non_null(intf_up);
-
     will_return(__wrap_amxp_subproc_kill, 0);
     amxc_var_set(bool, &data, true);
     intf_up(NULL, &data, NULL);
     handle_events();
+    assert_int_equal(amxp_sigmngr_emit_signal(NULL, PROC_STOPPED, NULL), 0);
+    handle_events();
+}
+
+// On IP change, update DHCP option and DNS Hosts if needed
+void test_can_handle_lan_ip_change(UNUSED void** state) {
+    netmodel_callback_t ip_changed = test_netmodel_lan_intf_ip_callback_get();
+    netmodel_callback_t wan_intf_up = test_netmodel_wan_intf_up_callback_get();
+    amxd_object_t* object = NULL;
+    const char* new_ip = "10.0.0.1";
+    char* fsm_state = NULL;
+    char* value_before = NULL;
+    char* value_after = NULL;
+    amxc_var_t data;
+    amxc_var_t values;
+    amxc_var_t ret;
+
+    amxc_var_init(&data);
+    amxc_var_init(&values);
+    amxc_var_init(&ret);
+
+    // Fetch DHCPv4 Option value before IP is changed
+    object = amxd_dm_findf(&dm, "Device.DHCPv4.Server.Pool.lan.Option.captive-portal.");
+    assert_non_null(object);
+    value_before = amxd_object_get_value(cstring_t, object, "Value", NULL);
+    printf("Value = %s\n", value_before);
+
+    // Set WAN Down
+    amxc_var_set(bool, &data, false);
+    will_return(__wrap_amxp_proc_ctrl_start, 0);
+    wan_intf_up(NULL, &data, NULL);
+    handle_events();
+
+    // Get state to make sure process is running
+    fsm_state = dm_cp_get_state();
+    assert_string_equal(fsm_state, "Running");
+
+    // Update IP address in dm
+    amxc_var_set_type(&values, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &values, "IPAddress", new_ip);
+    assert_int_equal(amxb_set(bus_ctx, "Device.IP.Interface.lan.IPv4Address.lan.", &values, &ret, 5), 0);
+
+    // Call IP changed callback function
+    amxc_var_set(cstring_t, &data, new_ip);
+    object = amxd_dm_findf(&dm, "CaptivePortal.LANInterface.1.");
+    will_return(__wrap_netmodel_isUp, false);
+    ip_changed(NULL, &data, object);
+
+    // Fetch DHCPv4 Option value after IP is changed
+    object = amxd_dm_findf(&dm, "Device.DHCPv4.Server.Pool.lan.Option.captive-portal.");
+    assert_non_null(object);
+    value_after = amxd_object_get_value(cstring_t, object, "Value", NULL);
+    printf("Value = %s\n", value_after);
+    assert_string_not_equal(value_before, value_after);
+
+    // Check DNS Hosts
+    assert_int_equal(amxb_get(bus_ctx, "DNS.Host.", INT32_MAX, &ret, 5), 0);
+    amxc_var_dump(&ret, STDOUT_FILENO);
+    assert_string_equal(GETP_CHAR(&ret, "0.0.IPAddress"), new_ip);
+
+    // Set WAN back up
+    will_return(__wrap_amxp_subproc_kill, 0);
+    amxc_var_set(bool, &data, true);
+    wan_intf_up(NULL, &data, NULL);
+    handle_events();
+    assert_int_equal(amxp_sigmngr_emit_signal(NULL, PROC_STOPPED, NULL), 0);
+    handle_events();
+
+    free(fsm_state);
+    free(value_after);
+    free(value_before);
+    amxc_var_clean(&ret);
+    amxc_var_clean(&values);
+    amxc_var_clean(&data);
 }

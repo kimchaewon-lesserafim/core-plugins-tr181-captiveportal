@@ -7,6 +7,7 @@ INCDIR = $(realpath ../../include ../../include_priv ../include)
 SOURCES = $(wildcard $(SRCDIR)/*.c)
 
 MOCK_WRAP = netmodel_openQuery_isUp \
+            netmodel_openQuery_luckyAddrAddress \
             netmodel_closeQuery \
             netmodel_isUp \
             netmodel_luckyAddr \
