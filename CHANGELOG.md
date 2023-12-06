@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.1 - 2023-12-06(09:33:52 +0000)
+
+### Other
+
+- Prefix odl files in defaults directory with a number
+
 ## Release v0.3.0 - 2023-12-05(12:26:44 +0000)
 
 ### New

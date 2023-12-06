@@ -1,3 +1,9 @@
+tr181-captiveportal (0.3.1) unstable; urgency=medium
+
+  * Prefix odl files in defaults directory with a number
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 06 Dec 2023 09:33:55 +0000
+
 tr181-captiveportal (0.3.0) unstable; urgency=medium
 
   * [Captive Portal] Need to handle changes in LAN IP address
