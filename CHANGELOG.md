@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.2 - 2023-12-07(09:56:20 +0000)
+
+### Other
+
+- [Captive Portal] Changes to baf also need to be reflected in odl settings
+
 ## Release v0.3.1 - 2023-12-06(09:33:52 +0000)
 
 ### Other

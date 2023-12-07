@@ -1,3 +1,9 @@
+tr181-captiveportal (0.3.2) unstable; urgency=medium
+
+  * [Captive Portal] Changes to baf also need to be reflected in odl settings
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 07 Dec 2023 09:56:20 +0000
+
 tr181-captiveportal (0.3.1) unstable; urgency=medium
 
   * Prefix odl files in defaults directory with a number
