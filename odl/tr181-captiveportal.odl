@@ -5,7 +5,7 @@
 
     // main files
     definition_file = "${name}_definition.odl";
-    defaults_dir = "${prefix}${cfg-dir}/${name}/defaults/";
+    defaults_dir = "${prefix}${cfg-dir}/${name}/defaults.d/";
 
     %global odl = {
         dm-load = true,
