@@ -1,5 +1,5 @@
 # check pre-requisites
-EXECUTABLES = install strip ln tar $(CC) $(AR) mkdir git echo cat
+EXECUTABLES = install strip ln tar $(firstword $(CC)) $(firstword $(AR)) mkdir git echo cat
 K := $(foreach exec,$(EXECUTABLES),\
         $(if $(shell which $(exec)),some string,$(error "No $(exec) in PATH")))
 
@@ -45,6 +45,6 @@ PROCMONDIR ?= $(PREFIX)lib/processmonitor/scripts
 
 # default config options
 ifeq ($(DEFINE_ALL_BOOLEANS),y)
-CONFIG_SAH_AMX_TR181_CAPTIVEPORTAL_EXAMPLE ?= "y"
+CONFIG_SAH_AMX_TR181_CAPTIVEPORTAL_EXAMPLE ?= y
 endif
 
