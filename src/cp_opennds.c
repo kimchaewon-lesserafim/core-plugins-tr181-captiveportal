@@ -174,7 +174,6 @@ int cp_opennds_dns_redirect_start(amxd_object_t* const lan_obj) {
         amxc_var_add_key(bool, &args, "Enable", true);
         amxc_var_add_key(cstring_t, &args, "Interface", amxc_string_get(interface, 0));
         amxc_var_add_key(cstring_t, &args, "IPAddresses", ip_address);
-        amxc_var_add_key(bool, &args, "Persistent", false);
         args_set_alias_and_name(&args, url, netdev_name, i, dns_aliases);
         retval = amxb_call(ctx, "DNS.", "SetHost", &args, &ret, 5);
         if(retval != 0) {
