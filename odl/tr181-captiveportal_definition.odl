@@ -66,7 +66,7 @@
          * @version 1.0
          */
         %protected %persistent string WANInterface {
-            on action validate call check_is_object_ref;
+            on action validate call check_is_object_ref { "'Device.IP.'" = "IP." };
             on action write call set_object_ref;
             on action destroy call destroy_object_ref;
         }
@@ -141,7 +141,7 @@
              * @version 1.0
              */
             %persistent string Interface {
-                on action validate call check_is_object_ref;
+                on action validate call check_is_object_ref { "'Device.IP.'" = "IP." };
                 on action write call set_object_ref;
                 on action destroy call destroy_object_ref;
             }

@@ -1,6 +1,7 @@
 #!/usr/bin/amxrt
 
 #include "global_amxb_timeouts.odl";
+include "global_ip_interfaces.odl";
 
 %config {
     name = "tr181-captiveportal";
@@ -49,7 +50,7 @@ import "mod-dmext.so";
 #include "${name}_extra.odl";
 include "${definition_file}";
 
-requires "Device.IP.";
+requires "IP.Interface.";
 
 %define {
     entry-point tr181-captiveportal.cp_main;
