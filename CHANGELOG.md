@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.5.3 - 2024-07-18(14:33:53 +0000)
+
+### Other
+
+- IP.wan and IP.lan not always available when loading defaults odl
+
 ## Release v0.5.2 - 2024-04-10(10:04:30 +0000)
 
 ### Changes

@@ -1,3 +1,9 @@
+tr181-captiveportal (0.5.3) unstable; urgency=medium
+
+  * IP.wan and IP.lan not always available when loading defaults odl
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 18 Jul 2024 14:33:53 +0000
+
 tr181-captiveportal (0.5.2) unstable; urgency=medium
 
   * Make amxb timeouts configurable
