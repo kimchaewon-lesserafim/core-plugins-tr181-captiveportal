@@ -1,3 +1,9 @@
+tr181-captiveportal (0.5.4) unstable; urgency=medium
+
+  * - [amx] Failing to restart processes with init scripts
+
+ -- SAH bot <sahbot@softathome.com>  Sun, 28 Jul 2024 06:32:36 +0000
+
 tr181-captiveportal (0.5.3) unstable; urgency=medium
 
   * IP.wan and IP.lan not always available when loading defaults odl
