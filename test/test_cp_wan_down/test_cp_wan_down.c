@@ -68,18 +68,18 @@
 #include <amxb/amxb_register.h>
 #include <amxo/amxo.h>
 
+#include <amxut/amxut_macros.h>
+#include <amxut/amxut_bus.h>
+#include <amxut/amxut_dm.h>
+
 #include "captive_portal.h"
 #include "dm_cp.h"
 #include "dm_lan_intf.h"
 
 #include "mock.h"
 #include "common.h"
-#include "dummy_be.h"
 #include "test_cp_wan_down.h"
 
-static amxd_dm_t dm;
-static amxb_bus_ctx_t* bus_ctx = NULL;
-static amxo_parser_t parser;
 static const char* config_odl = "../common/config.odl";
 static const char* cp_definition = "../../odl/tr181-captiveportal_definition.odl";
 static const char* cp_defaults = "../common/tr181-captiveportal_defaults.odl";
@@ -98,57 +98,40 @@ static int count_commas(const char* str) {
 }
 
 int test_setup(UNUSED void** state) {
-    amxd_object_t* root_obj = NULL;
+    amxut_bus_setup(state);
 
-    assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
-    assert_int_equal(amxo_parser_init(&parser), 0);
+    amxut_resolve_function("dm_cp_enabled", _dm_cp_enabled);
+    amxut_resolve_function("dm_cp_disabled", _dm_cp_disabled);
+    amxut_resolve_function("dm_lan_intf_cleanup", _dm_lan_intf_cleanup);
+    amxut_resolve_function("dm_lan_intf_added", _dm_lan_intf_added);
+    amxut_resolve_function("dm_lan_intf_enabled", _dm_lan_intf_enabled);
+    amxut_resolve_function("dm_lan_intf_disabled", _dm_lan_intf_disabled);
+    amxut_resolve_function("SetHost", _DNS_SetHost);
+    amxut_resolve_function("RemoveHost", _DNS_RemoveHost);
 
-    assert_int_equal(test_register_dummy_be(), 0);
-    root_obj = amxd_dm_get_root(&dm);
-    assert_non_null(root_obj);
-
-    amxo_resolver_ftab_add(&parser, "dm_cp_enabled", AMXO_FUNC(_dm_cp_enabled));
-    amxo_resolver_ftab_add(&parser, "dm_cp_disabled", AMXO_FUNC(_dm_cp_disabled));
-    amxo_resolver_ftab_add(&parser, "dm_lan_intf_cleanup", AMXO_FUNC(_dm_lan_intf_cleanup));
-    amxo_resolver_ftab_add(&parser, "dm_lan_intf_added", AMXO_FUNC(_dm_lan_intf_added));
-    amxo_resolver_ftab_add(&parser, "dm_lan_intf_enabled", AMXO_FUNC(_dm_lan_intf_enabled));
-    amxo_resolver_ftab_add(&parser, "dm_lan_intf_disabled", AMXO_FUNC(_dm_lan_intf_disabled));
-    amxo_resolver_ftab_add(&parser, "SetHost", AMXO_FUNC(_DNS_SetHost));
-    amxo_resolver_ftab_add(&parser, "RemoveHost", AMXO_FUNC(_DNS_RemoveHost));
-
-    assert_int_equal(amxo_parser_parse_file(&parser, config_odl, root_obj), 0);
-    assert_int_equal(amxo_parser_parse_file(&parser, cp_definition, root_obj), 0);
-    assert_int_equal(amxo_parser_parse_file(&parser, dns_odl, root_obj), 0);
-    assert_int_equal(amxo_parser_parse_file(&parser, device_odl, root_obj), 0);
-    assert_int_equal(amxo_parser_parse_file(&parser, userintf_odl, root_obj), 0);
-
-    assert_int_equal(amxb_connect(&bus_ctx, "dummy:/tmp/dummy.sock"), 0);
-    amxb_set_access(bus_ctx, AMXB_PUBLIC);
-    amxo_connection_add(&parser, 101, connection_read, "dummy:/tmp/dummy.sock", AMXO_BUS, bus_ctx);
-    amxb_register(bus_ctx, &dm);
+    amxut_dm_load_odl(config_odl);
+    amxut_dm_load_odl(cp_definition);
+    amxut_dm_load_odl(dns_odl);
+    amxut_dm_load_odl(device_odl);
+    amxut_dm_load_odl(userintf_odl);
 
     assert_int_equal(amxp_sigmngr_add_signal(NULL, PROC_STOPPED), 0);
+    amxut_bus_handle_events();
 
     return 0;
 }
 
 int test_teardown(UNUSED void** state) {
-    assert_int_equal(_cp_main(1, &dm, &parser), 0);
-    handle_events();
+    assert_int_equal(_cp_main(1, amxut_bus_dm(), amxut_bus_parser()), 0);
+    amxut_bus_teardown(state);
 
-    amxb_free(&bus_ctx);
-
-    amxo_parser_clean(&parser);
-    amxd_dm_clean(&dm);
-
-    test_unregister_dummy_be();
     system("rm -r webpage/");
     return 0;
 }
 
 void test_can_start_plugin(UNUSED void** state) {
-    assert_int_equal(_cp_main(0, &dm, &parser), 0);
-    handle_events();
+    assert_int_equal(_cp_main(0, amxut_bus_dm(), amxut_bus_parser()), 0);
+    amxut_bus_handle_events();
 }
 
 void test_can_load_defaults(UNUSED void** state) {
@@ -159,12 +142,11 @@ void test_can_load_defaults(UNUSED void** state) {
 
     will_return(__wrap_netmodel_openQuery_isUp, 0); // WAN query
 
-    object = amxd_dm_get_root(&dm);
-    assert_int_equal(amxo_parser_parse_file(&parser, cp_defaults, object), 0);
-    handle_events();
+    amxut_dm_load_odl(cp_defaults);
+    amxut_bus_handle_events();
 
     // Check that HTTPAccess instance is created and files have been moved
-    object = amxd_dm_findf(&dm, "UserInterface.HTTPAccess.[Alias == 'captive'].");
+    object = amxd_dm_findf(amxut_bus_dm(), "UserInterface.HTTPAccess.[Alias == 'captive'].");
     assert_non_null(object);
     amxd_object_get_params(object, &params, amxd_dm_access_private);
     amxc_var_dump(&params, STDOUT_FILENO);
@@ -191,9 +173,9 @@ void test_lan_init_not_done(UNUSED void** state) {
     assert_non_null(intf_up);
 
     intf_up(NULL, &data, NULL);
-    handle_events();
+    amxut_bus_handle_events();
 
-    object = amxd_dm_findf(&dm, "CaptivePortal.");
+    object = amxd_dm_findf(amxut_bus_dm(), "CaptivePortal.");
     subproc_state = amxd_object_get_value(cstring_t, object, "State", NULL);
     assert_string_equal(subproc_state, "Init");
 
@@ -204,7 +186,7 @@ void test_lan_init_not_done(UNUSED void** state) {
 void test_lan_intf_down_cb(UNUSED void** state) {
     amxc_var_t data;
     netmodel_callback_t lan_ip_cb = NULL;
-    amxd_object_t* object = amxd_dm_findf(&dm, "CaptivePortal.LANInterface.1.");
+    amxd_object_t* object = amxd_dm_findf(amxut_bus_dm(), "CaptivePortal.LANInterface.1.");
 
     amxc_var_init(&data);
     amxc_var_set(cstring_t, &data, "");
@@ -213,14 +195,14 @@ void test_lan_intf_down_cb(UNUSED void** state) {
     assert_non_null(lan_ip_cb);
 
     lan_ip_cb(NULL, &data, object);
-    handle_events();
+    amxut_bus_handle_events();
     amxc_var_clean(&data);
 }
 
 // LAN interface up when WAN is up will only generate config file and set DHCP option
 void test_lan_intf_up_when_wan_up(UNUSED void** state) {
     char* value = NULL;
-    amxd_object_t* object = amxd_dm_findf(&dm, "CaptivePortal.LANInterface.1.");
+    amxd_object_t* object = amxd_dm_findf(amxut_bus_dm(), "CaptivePortal.LANInterface.1.");
     char* subproc_state = NULL;
     netmodel_callback_t lan_ip_cb = NULL;
     amxc_var_t data;
@@ -236,8 +218,8 @@ void test_lan_intf_up_when_wan_up(UNUSED void** state) {
     will_return(__wrap_netmodel_isUp, true);
     lan_ip_cb(NULL, &data, object);
 
-    handle_events();
-    object = amxd_dm_findf(&dm, "Device.DHCPv4.Server.Pool.lan.Option.captive-portal.");
+    amxut_bus_handle_events();
+    object = amxd_dm_findf(amxut_bus_dm(), "Device.DHCPv4.Server.Pool.lan.Option.captive-portal.");
     assert_non_null(object);
     value = amxd_object_get_value(cstring_t, object, "Value", NULL);
     printf("Value = %s\n", value);
@@ -253,7 +235,7 @@ void test_lan_intf_up_when_wan_down(UNUSED void** state) {
     amxc_var_t data;
     amxc_var_t params;
     const char* portal_urls = NULL;
-    amxd_object_t* object = amxd_dm_findf(&dm, "CaptivePortal.LANInterface.1.");
+    amxd_object_t* object = amxd_dm_findf(amxut_bus_dm(), "CaptivePortal.LANInterface.1.");
     char* subproc_state = NULL;
     netmodel_callback_t lan_ip_cb = NULL;
 
@@ -269,9 +251,9 @@ void test_lan_intf_up_when_wan_down(UNUSED void** state) {
     will_return(__wrap_netmodel_isUp, false);
     will_return(__wrap_amxp_proc_ctrl_start, 0);
     lan_ip_cb(NULL, &data, object);
-    handle_events();
+    amxut_bus_handle_events();
 
-    object = amxd_dm_findf(&dm, "CaptivePortal");
+    object = amxd_dm_findf(amxut_bus_dm(), "CaptivePortal");
     amxd_object_get_params(object, &params, amxd_dm_access_private);
     amxc_var_dump(&params, STDOUT_FILENO);
     assert_string_equal(GET_CHAR(&params, "State"), "Running");
@@ -282,7 +264,7 @@ void test_lan_intf_up_when_wan_down(UNUSED void** state) {
     assert_string_not_equal(portal_urls, "");
     assert_int_equal(count_commas(portal_urls) + 1, common_get_num_cbs());
 
-    object = amxd_dm_findf(&dm, "CaptivePortal.LANInterface.1.");
+    object = amxd_dm_findf(amxut_bus_dm(), "CaptivePortal.LANInterface.1.");
     amxd_object_get_params(object, &params, amxd_dm_access_private);
     amxc_var_dump(&params, STDOUT_FILENO);
     assert_string_equal(GET_CHAR(&params, "Status"), "Intercepting");
@@ -306,19 +288,19 @@ void test_wan_up_stops_subproc(UNUSED void** state) {
 
     will_return(__wrap_amxp_subproc_kill, 0);
     intf_up(NULL, &data, NULL);
-    handle_events();
+    amxut_bus_handle_events();
 
     // Number of calls to SetHost is equal to number of calls to RemoveHost
     assert_int_equal(common_get_num_cbs(), 0);
 
-    object = amxd_dm_findf(&dm, "CaptivePortal");
+    object = amxd_dm_findf(amxut_bus_dm(), "CaptivePortal");
     amxd_object_get_params(object, &params, amxd_dm_access_private);
     amxc_var_dump(&params, STDOUT_FILENO);
     // Status is Enabled until proc:stopped signal is received
     assert_string_equal(GET_CHAR(&params, "State"), "Stopping");
     assert_string_equal(GET_CHAR(&params, "Status"), "Enabled");
 
-    object = amxd_dm_findf(&dm, "CaptivePortal.LANInterface.1.");
+    object = amxd_dm_findf(amxut_bus_dm(), "CaptivePortal.LANInterface.1.");
     amxd_object_get_params(object, &params, amxd_dm_access_private);
     amxc_var_dump(&params, STDOUT_FILENO);
     assert_string_equal(GET_CHAR(&params, "Status"), "Intercepting");
@@ -334,15 +316,15 @@ void test_state_updates_on_proc_stopped(UNUSED void** state) {
     amxc_var_init(&params);
 
     assert_int_equal(amxp_sigmngr_emit_signal(NULL, PROC_STOPPED, NULL), 0);
-    handle_events();
+    amxut_bus_handle_events();
 
-    object = amxd_dm_findf(&dm, "CaptivePortal");
+    object = amxd_dm_findf(amxut_bus_dm(), "CaptivePortal");
     amxd_object_get_params(object, &params, amxd_dm_access_private);
     amxc_var_dump(&params, STDOUT_FILENO);
     assert_string_equal(GET_CHAR(&params, "State"), "Stopped");
     assert_string_equal(GET_CHAR(&params, "Status"), "Enabled"); // Enabled, but idle
 
-    object = amxd_dm_findf(&dm, "CaptivePortal.LANInterface.1.");
+    object = amxd_dm_findf(amxut_bus_dm(), "CaptivePortal.LANInterface.1.");
     amxd_object_get_params(object, &params, amxd_dm_access_private);
     amxc_var_dump(&params, STDOUT_FILENO);
     assert_string_equal(GET_CHAR(&params, "Status"), "Enabled"); // Enabled, but idle
@@ -355,7 +337,7 @@ void test_toggle_lan_intf_when_wan_down(UNUSED void** state) {
     amxd_trans_t trans;
     netmodel_callback_t intf_up = NULL;
     netmodel_callback_t lan_ip_cb = NULL;
-    amxd_object_t* object = amxd_dm_findf(&dm, "CaptivePortal.LANInterface.1.");
+    amxd_object_t* object = amxd_dm_findf(amxut_bus_dm(), "CaptivePortal.LANInterface.1.");
 
     amxc_var_init(&data);
     amxc_var_set(bool, &data, false);
@@ -365,28 +347,28 @@ void test_toggle_lan_intf_when_wan_down(UNUSED void** state) {
 
     will_return(__wrap_amxp_proc_ctrl_start, 0);
     intf_up(NULL, &data, NULL);
-    handle_events();
+    amxut_bus_handle_events();
 
     // Disable
     will_return(__wrap_amxp_subproc_kill, 0);
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "CaptivePortal.LANInterface.1.");
     amxd_trans_set_value(bool, &trans, "Enable", false);
-    assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
+    assert_int_equal(amxd_trans_apply(&trans, amxut_bus_dm()), 0);
     amxd_trans_clean(&trans);
-    handle_events();
+    amxut_bus_handle_events();
 
     // Handle stopped signal
     assert_int_equal(amxp_sigmngr_emit_signal(NULL, PROC_STOPPED, NULL), 0);
-    handle_events();
+    amxut_bus_handle_events();
 
     // Enable LANInterface
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "CaptivePortal.LANInterface.1.");
     amxd_trans_set_value(bool, &trans, "Enable", true);
-    assert_int_equal(amxd_trans_apply(&trans, &dm), 0);
+    assert_int_equal(amxd_trans_apply(&trans, amxut_bus_dm()), 0);
     amxd_trans_clean(&trans);
-    handle_events();
+    amxut_bus_handle_events();
 
     // Call open query callback function
     lan_ip_cb = test_netmodel_lan_intf_ip_callback_get();
@@ -396,15 +378,15 @@ void test_toggle_lan_intf_when_wan_down(UNUSED void** state) {
     will_return(__wrap_amxp_proc_ctrl_start, 0);
     amxc_var_set(cstring_t, &data, "192.168.1.1");
     lan_ip_cb(NULL, &data, object);
-    handle_events();
+    amxut_bus_handle_events();
 
     // Set WAN back up
     will_return(__wrap_amxp_subproc_kill, 0);
     amxc_var_set(bool, &data, true);
     intf_up(NULL, &data, NULL);
-    handle_events();
+    amxut_bus_handle_events();
     assert_int_equal(amxp_sigmngr_emit_signal(NULL, PROC_STOPPED, NULL), 0);
-    handle_events();
+    amxut_bus_handle_events();
 }
 
 // On IP change, update DHCP option and DNS Hosts if needed
@@ -425,7 +407,7 @@ void test_can_handle_lan_ip_change(UNUSED void** state) {
     amxc_var_init(&ret);
 
     // Fetch DHCPv4 Option value before IP is changed
-    object = amxd_dm_findf(&dm, "Device.DHCPv4.Server.Pool.lan.Option.captive-portal.");
+    object = amxd_dm_findf(amxut_bus_dm(), "Device.DHCPv4.Server.Pool.lan.Option.captive-portal.");
     assert_non_null(object);
     value_before = amxd_object_get_value(cstring_t, object, "Value", NULL);
     printf("Value = %s\n", value_before);
@@ -434,7 +416,7 @@ void test_can_handle_lan_ip_change(UNUSED void** state) {
     amxc_var_set(bool, &data, false);
     will_return(__wrap_amxp_proc_ctrl_start, 0);
     wan_intf_up(NULL, &data, NULL);
-    handle_events();
+    amxut_bus_handle_events();
 
     // Get state to make sure process is running
     fsm_state = dm_cp_get_state();
@@ -443,23 +425,23 @@ void test_can_handle_lan_ip_change(UNUSED void** state) {
     // Update IP address in dm
     amxc_var_set_type(&values, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &values, "IPAddress", new_ip);
-    assert_int_equal(amxb_set(bus_ctx, "Device.IP.Interface.lan.IPv4Address.lan.", &values, &ret, 5), 0);
+    assert_int_equal(amxb_set(amxut_bus_ctx(), "Device.IP.Interface.lan.IPv4Address.lan.", &values, &ret, 5), 0);
 
     // Call IP changed callback function
     amxc_var_set(cstring_t, &data, new_ip);
-    object = amxd_dm_findf(&dm, "CaptivePortal.LANInterface.1.");
+    object = amxd_dm_findf(amxut_bus_dm(), "CaptivePortal.LANInterface.1.");
     will_return(__wrap_netmodel_isUp, false);
     ip_changed(NULL, &data, object);
 
     // Fetch DHCPv4 Option value after IP is changed
-    object = amxd_dm_findf(&dm, "Device.DHCPv4.Server.Pool.lan.Option.captive-portal.");
+    object = amxd_dm_findf(amxut_bus_dm(), "Device.DHCPv4.Server.Pool.lan.Option.captive-portal.");
     assert_non_null(object);
     value_after = amxd_object_get_value(cstring_t, object, "Value", NULL);
     printf("Value = %s\n", value_after);
     assert_string_not_equal(value_before, value_after);
 
     // Check DNS Hosts
-    assert_int_equal(amxb_get(bus_ctx, "DNS.Host.", INT32_MAX, &ret, 5), 0);
+    assert_int_equal(amxb_get(amxut_bus_ctx(), "DNS.Host.", INT32_MAX, &ret, 5), 0);
     amxc_var_dump(&ret, STDOUT_FILENO);
     assert_string_equal(GETP_CHAR(&ret, "0.0.IPAddress"), new_ip);
 
@@ -467,9 +449,9 @@ void test_can_handle_lan_ip_change(UNUSED void** state) {
     will_return(__wrap_amxp_subproc_kill, 0);
     amxc_var_set(bool, &data, true);
     wan_intf_up(NULL, &data, NULL);
-    handle_events();
+    amxut_bus_handle_events();
     assert_int_equal(amxp_sigmngr_emit_signal(NULL, PROC_STOPPED, NULL), 0);
-    handle_events();
+    amxut_bus_handle_events();
 
     free(fsm_state);
     free(value_after);

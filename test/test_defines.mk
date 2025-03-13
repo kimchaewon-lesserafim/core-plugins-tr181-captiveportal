@@ -27,6 +27,6 @@ CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
 
 LDFLAGS += -fkeep-inline-functions -fkeep-static-functions \
            $(shell pkg-config --libs cmocka) -lamxc -lamxp -lamxd -lamxb -lamxo \
-           -lsahtrace -lnetmodel
+           -lsahtrace -lnetmodel -lamxut
 
 LDFLAGS += $(addprefix $(WRAP_FUNC),$(MOCK_WRAP))
