@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.0 - 2025-03-13(14:02:00 +0000)
+
+### Other
+
+- adapt synt to prpl-foundation
+- [Plugin] [tr181-captiveportal] Replace prefix X_PRPL-COM by X_PRLPWARE-COM within global variable call
+
 ## Release v0.5.4 - 2024-07-28(06:32:36 +0000)
 
 ### Other

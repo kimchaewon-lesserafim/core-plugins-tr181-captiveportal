@@ -1,3 +1,10 @@
+tr181-captiveportal (0.6.0) unstable; urgency=medium
+
+  * adapt synt to prpl-foundation
+  * [Plugin] [tr181-captiveportal] Replace prefix X_PRPL-COM by X_PRLPWARE-COM within global variable call
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 13 Mar 2025 14:02:01 +0000
+
 tr181-captiveportal (0.5.4) unstable; urgency=medium
 
   * - [amx] Failing to restart processes with init scripts
