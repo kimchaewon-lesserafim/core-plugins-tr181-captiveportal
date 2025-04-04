@@ -134,15 +134,21 @@ static int lan_dhcpv4_option_add(amxb_bus_ctx_t* const ctx,
     int retval = -1;
     amxc_var_t values;
     amxc_var_t ret;
+    amxo_parser_t* parser = cp_get_parser();
+    const char* prefix = GET_CHAR(amxo_parser_get_config(parser, "global_vendor_prefix_"), NULL);
+    amxc_string_t prefix_force;
 
+    amxc_string_init(&prefix_force, 0);
     amxc_var_init(&ret);
     amxc_var_init(&values);
 
     when_null_trace(encoded_value, exit, ERROR, "Encoded DHCP option is NULL");
 
+    amxc_string_setf(&prefix_force, "%sForce", prefix == NULL ? "" : prefix);
+
     amxc_var_set_type(&values, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(bool, &values, "Enable", true);
-    amxc_var_add_key(bool, &values, "X_PRPL-COM_Force", true);
+    amxc_var_add_key(bool, &values, amxc_string_get(&prefix_force, 0), true);
     amxc_var_add_key(uint8_t, &values, "Tag", 114);
     amxc_var_add_key(cstring_t, &values, "Value", amxc_string_get(encoded_value, 0));
 
@@ -156,6 +162,7 @@ exit:
     amxc_string_delete(&encoded_value);
     amxc_var_clean(&values);
     amxc_var_clean(&ret);
+    amxc_string_clean(&prefix_force);
     return retval;
 }
 
