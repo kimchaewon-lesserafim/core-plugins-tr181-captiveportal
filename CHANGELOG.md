@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.1 - 2025-05-12(12:22:08 +0000)
+
+### Other
+
+- [Plugin shutdown] Data Loss Due to Filesystem Unmount Timing
+
 ## Release v0.6.0 - 2025-03-13(14:02:00 +0000)
 
 ### Other
