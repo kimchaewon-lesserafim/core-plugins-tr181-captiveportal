@@ -150,7 +150,7 @@
             Number of unsuccessful login attempts since the last successful login
             @version 2.16
         */
-        %persistent %read-only uint32 '${prefix_}LoginAttempts' {
+        %persistent %read-only uint32 '${global_vendor_prefix_}LoginAttempts' {
             default 0;
         }
 
@@ -158,7 +158,7 @@
             Describe how to configure the access
             @version 1.0
         */
-        %persistent object '${prefix_}HTTPConfig' {
+        %persistent object '${global_vendor_prefix_}HTTPConfig' {
             /**
                 The type of this access. Enumaration of:
                     Default (Use the default configuration of the server for this access)

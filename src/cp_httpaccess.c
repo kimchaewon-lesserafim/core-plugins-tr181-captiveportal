@@ -164,7 +164,7 @@ static int cp_httpaccess_set_config(amxb_bus_ctx_t* ctx) {
     amxc_var_set_type(&values, AMXC_VAR_ID_HTABLE);
     when_null(parser, exit);
 
-    prefix = GET_CHAR(amxo_parser_get_config(parser, "prefix_"), NULL);
+    prefix = GET_CHAR(amxo_parser_get_config(parser, "global_vendor_prefix_"), NULL);
     amxc_string_setf(&config_obj, "UserInterface.HTTPAccess.[Alias == 'captive'].%sHTTPConfig.",
                      prefix != NULL ? prefix : "");
 

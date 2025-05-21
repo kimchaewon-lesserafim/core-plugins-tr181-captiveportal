@@ -1,3 +1,4 @@
+#include "global_variables.odl";
 %define {
 // Device.DHCPv4.Server.Pool.[Alias=='%s'].
     object Device {
@@ -7,7 +8,7 @@
                     %unique %key string Alias;
                     object Option[] {
                         bool Enable;
-                        bool X_PRPL-COM_Force;
+                        bool '${global_vendor_prefix_}Force';
                         uint8 Tag;
                         string Value;
                     }
