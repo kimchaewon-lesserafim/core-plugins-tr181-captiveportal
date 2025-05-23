@@ -1,6 +1,7 @@
 #!/usr/bin/amxrt
 
 #include "global_variables.odl";
+#include "mod_apparmor.odl";
 include "global_ip_interfaces.odl";
 
 %config {
