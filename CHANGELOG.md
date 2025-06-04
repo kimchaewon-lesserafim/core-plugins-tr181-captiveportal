@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.7.0 - 2025-06-04(06:46:55 +0000)
+
+### Other
+
+- [AppAmor][tr181-captiveportal] AppAmor profile should be created for tr181-captiveportal
+
 ## Release v0.6.1 - 2025-05-12(12:22:08 +0000)
 
 ### Other

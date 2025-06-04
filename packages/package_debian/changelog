@@ -1,3 +1,9 @@
+tr181-captiveportal (0.7.0) unstable; urgency=medium
+
+  * [AppAmor][tr181-captiveportal] AppAmor profile should be created for tr181-captiveportal
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 04 Jun 2025 06:46:55 +0000
+
 tr181-captiveportal (0.6.1) unstable; urgency=medium
 
   * [Plugin shutdown] Data Loss Due to Filesystem Unmount Timing
