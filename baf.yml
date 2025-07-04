@@ -86,7 +86,7 @@ artifacts:
 doc:
   parser: "amx"
   odl:
-    - "odl/tr181-captiveportal_definition.odl"
+    - "odl/$(COMPONENT)_definition.odl"
 
 dependencies:
   compile:
