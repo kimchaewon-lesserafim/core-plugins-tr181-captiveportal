@@ -47,6 +47,8 @@ endif
 ifeq ($(CONFIG_SAH_AMX_TR181_CAPTIVEPORTAL_EXAMPLE),y)
 	$(INSTALL) -D -p -m 0644 examples/sah-logo.svg $(DEST)/etc/amx/$(COMPONENT)/webpage/sah-logo.svg
 endif
+	sed -i "s/START=START_ORDER/START=90/" $(DEST)$(INITDIR)/$(COMPONENT)
+	sed -i "s/STOP=STOP_ORDER/STOP=90/" $(DEST)$(INITDIR)/$(COMPONENT)
 
 package: all
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
@@ -92,4 +94,4 @@ test:
 	$(MAKE) -C test run
 	$(MAKE) -C test coverage
 
-.PHONY: all clean changelog install package doc test
+.PHONY: all clean changelog install package test
